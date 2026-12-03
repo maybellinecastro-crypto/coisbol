@@ -189,7 +189,7 @@ function getTerritorialResearch(key) {
     return {
       kicker: 'Muertes por causas externas',
       title: mortality.label,
-      source: mortalitySource,
+      source: key === 'homicidio' ? 'Instituto Nacional de Medicina Legal y Ciencias Forenses' : mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
       insight: `${formatCount(subtotal)} fallecimientos en el detalle municipal.`,
       demographics: getMortalityDemographics(mortality, column, year),
