@@ -66,6 +66,14 @@ body { background: var(--forest); }
   font-size: clamp(.875rem, 1.25vw, 1rem);
   line-height: 1.5;
 }
+.hero .carousel-slide figcaption strong { font-size: inherit; line-height: inherit; }
+.carousel-description {
+  display: block;
+  margin-top: 6px;
+  color: #d4e0d9;
+  font-size: .875rem;
+  font-weight: 400;
+}
 .hero .carousel-card > .carousel-control { top: 28.125cqw; }
 .map-card.carousel-card > [hidden] { display: none; }
 .hero .carousel-card > .carousel-dots {
