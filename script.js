@@ -148,7 +148,8 @@ function municipalResearchItems(municipalities, column, year, compareYears = fal
       const share = municipalShareFormat.format(count / subtotal);
       context = `${year}: puesto ${rank} de ${ranked.length}${tie} · ${share} del detalle municipal.`;
     }
-    return [row[0], count, formatCount(count), [comparison, context].filter(Boolean).join(' ')];
+    const name = row[0] === 'Mompós' ? 'Mompóx' : row[0];
+    return [name, count, formatCount(count), [comparison, context].filter(Boolean).join(' ')];
   });
 }
 
