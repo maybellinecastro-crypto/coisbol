@@ -7,15 +7,24 @@
   line-height: 1.6;
 }
 
-.monitoring-label {
-  display: block;
-  margin: 28px 0 8px;
+.monitoring-filter {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+  margin-top: 28px;
+}
+
+.monitoring-filter label {
+  max-width: 45%;
   font-weight: 700;
 }
 
-.monitoring select {
+.monitoring-filter select {
   appearance: auto;
-  width: min(100%, 650px);
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 650px;
+  padding-inline: 12px;
   font-size: 1rem;
 }
 
