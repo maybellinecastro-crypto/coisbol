@@ -126,15 +126,12 @@ const municipalShareFormat = new Intl.NumberFormat('es-CO', {
 
 function compareMunicipalYears(earlier, later) {
   if (earlier === 0 && later === 0) return '';
-  if (earlier === later) {
-    const unit = later === 1 ? 'registro' : 'registros';
-    return `Se mantuvo en ${formatCount(later)} ${unit} en 2024 y 2025.`;
-  }
-  const verb = later > earlier ? 'aumentaron' : 'bajaron';
+  if (earlier === later) return 'Sin cambio entre 2024 y 2025.';
+  const sign = later > earlier ? '+' : '−';
   const variation = earlier > 0
-    ? ` (variación del ${municipalShareFormat.format(Math.abs(later - earlier) / earlier)})`
+    ? ` (${sign}${municipalShareFormat.format(Math.abs(later - earlier) / earlier)})`
     : '';
-  return `Los registros ${verb} de ${formatCount(earlier)} en 2024 a ${formatCount(later)} en 2025${variation}.`;
+  return `2024: ${formatCount(earlier)} → 2025: ${formatCount(later)}${variation}.`;
 }
 
 function municipalResearchItems(municipalities, column, year, compareYears = false) {
@@ -147,9 +144,9 @@ function municipalResearchItems(municipalities, column, year, compareYears = fal
     if (count > 0) {
       const rank = ranked.findIndex(item => item[column] === count) + 1;
       const tied = ranked[rank]?.[column] === count;
-      const position = tied ? 'compartió el puesto' : 'ocupó el puesto';
+      const tie = tied ? ' (empate)' : '';
       const share = municipalShareFormat.format(count / subtotal);
-      context = `En ${year}, ${position} ${rank} de ${ranked.length} y concentró el ${share} de los registros del detalle municipal.`;
+      context = `${year}: puesto ${rank} de ${ranked.length}${tie} · ${share} del detalle municipal.`;
     }
     return [row[0], count, formatCount(count), [comparison, context].filter(Boolean).join(' ')];
   });
@@ -159,19 +156,23 @@ function getMortalityDemographics(mortality, column, year) {
   const men = mortality.sex.men[column - 1];
   const women = mortality.sex.women[column - 1];
   const totalBySex = men + women;
-  const share = count => municipalShareFormat.format(count / totalBySex);
   const demographics = [{
     title: `Por sexo · Bolívar, ${year}`,
-    summary: `De las ${formatCount(totalBySex)} víctimas registradas, ${formatCount(men)} eran hombres (${share(men)}) y ${formatCount(women)} eran mujeres (${share(women)}).`
+    groups: [['Hombres', men], ['Mujeres', women]],
+    total: totalBySex,
+    showPercentages: true
   }];
   const profile = mortality.ageProfile;
   if (profile?.year === year) {
     const total = sumCases(profile.groups, 1);
-    const [[firstGroup, firstCount], [secondGroup, secondCount]] = rankCases(profile.groups, 1);
-    const ageShare = municipalShareFormat.format((firstCount + secondCount) / total);
+    const highlighted = rankCases(profile.groups, 1).slice(0, 2);
+    const ageShare = municipalShareFormat.format(sumCases(highlighted, 1) / total);
     demographics.push({
       title: `Por edad · ${profile.territory}, ${year}`,
-      summary: `Los grupos con más víctimas fueron el de ${firstGroup} (${firstCount}) y el de ${secondGroup} (${secondCount}). Juntos representaron el ${ageShare} de los ${formatCount(total)} casos del estudio.`,
+      groups: profile.groups,
+      total,
+      highlighted: highlighted.map(([group]) => group),
+      summary: `15 a 44 años · ${ageShare} de ${formatCount(total)} casos`,
       source: profile.source
     });
   }
@@ -191,7 +192,7 @@ function getTerritorialResearch(key) {
       total: `${formatCount(mortality.totals[column - 1])} fallecimientos en el total departamental`,
       source: mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
-      insight: `El detalle municipal suma ${formatCount(subtotal)} fallecimientos. ${subtotal === mortality.totals[column - 1] ? 'Coincide con el total departamental.' : 'La tabla departamental y el detalle municipal informan totales diferentes.'}`,
+      insight: `${formatCount(subtotal)} fallecimientos en el detalle municipal.`,
       demographics: getMortalityDemographics(mortality, column, year),
       items: municipalResearchItems(mortality.municipalities, column, year, true)
     };
@@ -227,11 +228,20 @@ function renderDataset(key){
   dataPeriod.textContent=dataset.period;dataTotal.textContent=dataset.total;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
   interactiveBars.setAttribute('aria-label',`${dataset.title}. ${dataset.total}`);
   dataDemographics.hidden = !dataset.demographics;
-  dataDemographics.innerHTML = (dataset.demographics ?? []).map(({title, summary, source}) => `
+  dataDemographics.innerHTML = (dataset.demographics ?? []).map(({title, groups, total, showPercentages, highlighted, summary, source}) => `
     <div>
       <h5>${title}</h5>
-      <p>${summary}</p>
-      ${source ? `<p class="data-demographics-source">${source}</p>` : ''}
+      <ul class="demographic-bars${showPercentages ? ' with-percentages' : ''}">
+        ${groups.map(([label, count]) => `
+          <li class="${highlighted?.includes(label) ? 'demographic-highlight' : ''}">
+            <span>${label}</span>
+            ${chartBar(count / total * 100)}
+            <b>${formatCount(count)}${showPercentages ? ` · ${municipalShareFormat.format(count / total)}` : ''}</b>
+          </li>
+        `).join('')}
+      </ul>
+      ${summary ? `<p class="demographic-summary">${summary}</p>` : ''}
+      ${source ? `<details class="data-demographics-source"><summary>Fuente de edades</summary><p>${source}</p></details>` : ''}
     </div>
   `).join('');
   interactiveBars.innerHTML = dataset.items.map(([label, count, value]) => `<button class="data-bar" type="button"><span>${label}</span>${chartBar(count / maximum * 100)}<b class="chart-value">${value}</b></button>`).join('');
@@ -249,7 +259,7 @@ function renderDataset(key){
     if (analysis) {
       const coverage = document.createElement('p');
       coverage.className = 'data-focus-coverage';
-      coverage.textContent = 'El detalle municipal solo incluye el total de casos.';
+      coverage.textContent = 'Sin desglose municipal por sexo o edad.';
       dataFocus.append(coverage);
     }
   };
