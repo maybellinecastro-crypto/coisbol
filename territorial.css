@@ -85,6 +85,63 @@
 }
 
 .monitoring-note { margin-top: 14px; }
+
+.mortality-analysis {
+  margin-top: 28px;
+  padding: clamp(14px, 3vw, 32px);
+  scroll-margin-top: 120px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--forest);
+}
+
+.mortality-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mortality-header h3 { margin-top: 6px; font-size: clamp(1.4rem, 2.8vw, 1.85rem); }
+.mortality-header label { display: grid; gap: 6px; font-size: .875rem; font-weight: 700; }
+.mortality-header select {
+  padding: 8px 12px;
+  border: 1px solid #a2b6a9;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.mortality-analysis > p { margin-top: 16px; line-height: 1.55; }
+.mortality-table {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  font-size: clamp(.75rem, 2.25vw, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+.mortality-table caption { padding-bottom: 8px; text-align: left; font-weight: 700; }
+.mortality-table :is(th, td) { padding: 9px clamp(4px, 1.4vw, 16px); text-align: left; border-bottom: 1px solid var(--line); }
+.mortality-table :is(th, td):first-child { padding-left: 0; }
+.mortality-table :is(th, td):last-child { padding-right: 0; }
+.mortality-table :is(th, td):nth-child(2),
+.mortality-table :is(th, td):nth-child(3) { width: 23%; }
+.mortality-table td small { display: inline-block; white-space: nowrap; color: #486055; }
+.mortality-bar {
+  display: block;
+  width: var(--bar-width);
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: #648779;
+}
+.mortality-table td:nth-child(3) .mortality-bar { background: var(--forest2); }
+.mortality-finding { padding: 12px 16px; border-left: 4px solid var(--lime); background: #fff; }
+.mortality-source { color: #486055; font-size: .875rem; }
+.mortality-detail { display: inline-block; margin-top: 12px; font-weight: 700; text-decoration: underline; }
+
 .data-lab [hidden] { display: none; }
 .interactive-bars.territorial-bars {
   max-height: 28rem;

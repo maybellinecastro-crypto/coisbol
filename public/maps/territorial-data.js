@@ -89,10 +89,20 @@ window.coisbolData = {
     ["Zambrano",2,0]
     ]
   },
+  mortalityByZodes: [
+    ["Norte", 778, 759],
+    ["Dique", 81, 74],
+    ["Montes de María", 104, 118],
+    ["Mompox", 33, 38],
+    ["Loba", 39, 35],
+    ["Magdalena Medio", 164, 158],
+    ["Mojana", 101, 114]
+  ],
   mortality: {
     accidental: {
       label: "Muertes accidentales",
       totals: [136,140],
+      sex: { men: [121, 125], women: [15, 15] },
       municipalities: [
         ["Magangué",8,7],
         ["Achí",1,1],
@@ -129,6 +139,7 @@ window.coisbolData = {
     homicidio: {
       label: "Homicidios",
       totals: [761,778],
+      sex: { men: [710, 733], women: [51, 45] },
       municipalities: [
         ["Magangué",29,30],
         ["Achí",9,4],
@@ -175,6 +186,7 @@ window.coisbolData = {
     transito: {
       label: "Muertes por accidentes de tránsito",
       totals: [324,304],
+      sex: { men: [288, 260], women: [36, 44] },
       municipalities: [
         ["Magangué",19,15],
         ["Achí",1,0],
@@ -222,6 +234,7 @@ window.coisbolData = {
     suicidio: {
       label: "Suicidios",
       totals: [79,74],
+      sex: { men: [69, 59], women: [10, 15] },
       municipalities: [
         ["Magangué",6,3],
         ["Achí",0,0],

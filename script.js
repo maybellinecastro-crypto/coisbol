@@ -4,6 +4,62 @@ const formatCount = value => countFormat.format(value);
 const sumCases = (rows, column) => rows.reduce((sum, row) => sum + row[column], 0);
 const rankCases = (rows, column) => [...rows].sort((a, b) => b[column] - a[column]);
 
+const mortalityView = document.querySelector('#mortality-view');
+const mortalityRows = document.querySelector('#mortality-rows');
+const mortalityCaption = document.querySelector('#mortality-caption');
+const mortalityFinding = document.querySelector('#mortality-finding');
+const percentFormat = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 });
+const changeFormat = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const signedCountFormat = new Intl.NumberFormat('es-CO', { signDisplay: 'exceptZero' });
+const mortalityCauses = ['homicidio', 'transito', 'accidental', 'suicidio'].map(key => territorial.mortality[key]);
+const causeRows = mortalityCauses.map(({ label, totals }) => [label, ...totals]);
+const total2024 = sumCases(causeRows, 1);
+const total2025 = sumCases(causeRows, 2);
+const [homicides, trafficDeaths] = mortalityCauses;
+const sexRows = [['Hombres', 'men'], ['Mujeres', 'women']].map(([label, key]) => [
+  label,
+  ...[0, 1].map(year => mortalityCauses.reduce((sum, cause) => sum + cause.sex[key][year], 0))
+]);
+const zodesRows = rankCases(territorial.mortalityByZodes, 2);
+const [leadingZodes] = zodesRows;
+const increase = row => row[2] - row[1];
+const [largestIncrease, nextIncrease] = [...zodesRows].sort((first, second) => increase(second) - increase(first));
+const mortalityViews = {
+  cause: {
+    caption: 'Fallecimientos por causa',
+    rows: causeRows,
+    finding: `En 2025, los homicidios representaron el ${percentFormat.format(homicides.totals[1] / total2025)} de las muertes por causas externas. Aumentaron en ${formatCount(homicides.totals[1] - homicides.totals[0])}, mientras que las muertes por accidentes de tránsito bajaron en ${formatCount(trafficDeaths.totals[0] - trafficDeaths.totals[1])}, la mayor reducción entre las cuatro causas.`
+  },
+  zodes: {
+    caption: 'Fallecimientos por ZODES',
+    rows: zodesRows,
+    finding: `En 2025, la ZODES ${leadingZodes[0]} concentró el ${percentFormat.format(leadingZodes[2] / total2025)} de los fallecimientos. ${largestIncrease[0]} y ${nextIncrease[0]} registraron los mayores aumentos en número de fallecimientos, con ${formatCount(increase(largestIncrease))} y ${formatCount(increase(nextIncrease))} casos más que en 2024, respectivamente.`
+  },
+  sex: {
+    caption: 'Fallecimientos por sexo registrado',
+    rows: sexRows,
+    finding: `Los hombres representaron el ${percentFormat.format(sexRows[0][2] / total2025)} de los fallecimientos en 2025. Las muertes registradas entre las mujeres pasaron de ${formatCount(sexRows[1][1])} a ${formatCount(sexRows[1][2])}.`
+  }
+};
+
+function renderMortalityAnalysis() {
+  const { caption, rows, finding } = mortalityViews[mortalityView.value];
+  const maximum = Math.max(...rows.flatMap(([, previous, current]) => [previous, current]));
+  mortalityCaption.textContent = caption;
+  mortalityRows.innerHTML = rows.map(([label, previous, current]) => {
+    const cells = [previous, current].map(value => `
+      <td>${formatCount(value)}<span class="mortality-bar" aria-hidden="true" style="--bar-width:${100 * value / maximum}%"></span></td>
+    `).join('');
+    return `<tr><th scope="row">${label}</th>${cells}<td>${signedCountFormat.format(current - previous)} <small>(${changeFormat.format((current - previous) / previous)})</small></td></tr>`;
+  }).join('');
+  mortalityFinding.textContent = finding;
+}
+
+document.querySelector('#mortality-summary').innerHTML =
+  `Bolívar pasó de <strong>${formatCount(total2024)}</strong> muertes en 2024 a <strong>${formatCount(total2025)}</strong> en 2025, una disminución del ${percentFormat.format((total2024 - total2025) / total2024)}.`;
+mortalityView.addEventListener('change', renderMortalityAnalysis);
+renderMortalityAnalysis();
+
 const phenomenonSelect = document.querySelector('#phenomenon');
 const monitoringResult = document.querySelector('#monitoring-result');
 const monitoringData = {
