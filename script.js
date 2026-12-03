@@ -77,13 +77,31 @@ document.querySelector('#published-phenomena').textContent = formatCount(phenome
 setupMonitoring();
 const toggle=document.querySelector('.nav button'),menu=document.querySelector('#menu');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open)});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 
+function mortalityCard(chartKey, tag) {
+  const { label, totals } = territorial.mortality[chartKey];
+  const maximum = Math.max(...totals);
+  return {
+    chartKey,
+    category: 'mortalidad',
+    tag,
+    period: '2024–2025',
+    title: label,
+    description: 'Consulta la distribución por municipio y año.',
+    stat: formatCount(totals[1]),
+    statLabel: 'fallecimientos en el total departamental de 2025',
+    finding: 'El explorador identifica el total departamental y el alcance del detalle municipal.',
+    bars: totals.map((count, index) => [String(2024 + index), count / maximum * 100, formatCount(count)])
+  };
+}
+
 const projects=[
 {chartKey:'confinamiento',category:'derechos',tag:'Protección territorial',period:'2022–2025',title:'Confinamiento en el sur de Bolívar',description:'Analiza cómo la presencia de actores armados, las amenazas y los bloqueos afectan la movilidad, la economía y el acceso a derechos.',stat:'23.513',statLabel:'personas confinadas en 2025',finding:'El estudio reporta un crecimiento de 1.713 personas en 2023 a 23.513 en 2025, con afectación concentrada en municipios del sur.',bars:[['2023',7,'1.713'],['2024',18,'4.305'],['2025',100,'23.513']]},
 {chartKey:'reclutamiento',category:'derechos',tag:'Protección territorial',period:'2022–2025',title:'Riesgo de reclutamiento forzado',description:'Caracteriza la vulnerabilidad de niños, niñas y adolescentes frente al reclutamiento en comunidades rurales del sur de Bolívar.',stat:'39',statLabel:'casos acumulados en cuatro municipios',finding:'Santa Rosa del Sur concentró 18 casos; San Pablo 10, Morales 9 y Cantagallo 2 durante el periodo analizado.',bars:[['2022',77,'10'],['2023',23,'3'],['2024',100,'13'],['2025',100,'13']]},
 {chartKey:'violencia',category:'violencias',tag:'Violencias',period:'2024–2025',title:'Violencia intrafamiliar en Bolívar',description:'Consulta el detalle municipal de los registros médico-legales de 2025.',stat:formatCount(sumCases(territorial.violence.municipalities,2)),statLabel:'registros médico-legales en 2025',finding:'Fuente: Instituto Nacional de Medicina Legal y Ciencias Forenses.',bars:[]},
-{chartKey:'suicidio',category:'mortalidad',tag:'Salud pública',period:'2024–2025',title:territorial.mortality.suicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.suicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.suicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
-{chartKey:'homicidio',category:'mortalidad',tag:'Seguridad ciudadana',period:'2024–2025',title:territorial.mortality.homicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.homicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.homicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
-{chartKey:'transito',category:'mortalidad',tag:'Seguridad vial',period:'2024–2025',title:territorial.mortality.transito.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.transito.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.transito.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
+  mortalityCard('suicidio', 'Salud pública'),
+  mortalityCard('homicidio', 'Seguridad ciudadana'),
+  mortalityCard('transito', 'Seguridad vial'),
+  mortalityCard('accidental', 'Salud pública'),
 {category:'justicia',tag:'Justicia propia',period:'Análisis cualitativo',title:'Justicia propia étnica en San Basilio de Palenque',description:'Estudia el pluralismo jurídico y la relación entre prácticas comunitarias, identidad territorial y justicia ordinaria.',stat:'7',statLabel:'categorías de análisis',finding:'La justicia propia se sostiene en territorio, autonomía, memoria, oralidad y reparación, y requiere articulación institucional sin subordinación.',bars:[['Pluralismo',null,'Clave'],['Territorio',null,'Clave'],['Autonomía',null,'Clave']]},
 {chartKey:'slj',category:'justicia',tag:'Acceso a justicia',period:'2026',title:'Sistemas Locales de Justicia en Bolívar',description:'Evalúa cobertura, funcionamiento, barreras y conflictos que limitan el acceso territorial a la justicia.',stat:'7 de 46',statLabel:'municipios con SLJ formalizado',finding:'La cobertura formal alcanza aproximadamente 15% de los municipios y persisten brechas de operatividad, articulación y sostenibilidad.',bars:[['Formalizados',15.2,'7'],['Sin formalizar',84.8,'39'],['Meta proyectada',80.4,'80,4%']]},
 {chartKey:'libertad',category:'derechos',tag:'Derechos humanos',period:'2024–2025',title:'Libertad religiosa en el sur de Bolívar',description:'Documenta riesgos, amenazas y barreras para el ejercicio de la libertad religiosa en zonas priorizadas.',stat:'8 de 12',statLabel:'identificaron a los GAO como amenaza',finding:'La muestra focalizada evidencia extorsión, restricciones a la movilidad y desconfianza institucional que favorece el subregistro.',bars:[['Muestra',100,'12'],['Señalan GAO',66.7,'8'],['Municipios',41.7,'5']]},
