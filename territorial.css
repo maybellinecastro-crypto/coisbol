@@ -86,38 +86,26 @@
 
 .monitoring-note { margin-top: 14px; }
 
-.mortality-analysis {
-  margin-top: 28px;
-  padding: clamp(14px, 3vw, 32px);
-  scroll-margin-top: 120px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--paper);
-  color: var(--forest);
-}
+#overview-title { scroll-margin-top: 120px; }
 
-.mortality-header {
+.mortality-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
 }
 
-.mortality-header h3 { margin-top: 6px; font-size: clamp(1.4rem, 2.8vw, 1.85rem); }
-.mortality-header label { display: grid; gap: 6px; font-size: .875rem; font-weight: 700; }
-.mortality-header select {
+.mortality-controls label { font-size: .875rem; font-weight: 700; }
+.mortality-controls select {
+  appearance: auto;
   padding: 8px 12px;
   border: 1px solid #a2b6a9;
   border-radius: 12px;
   background: #fff;
-  color: inherit;
-  font: inherit;
 }
-.mortality-analysis > p { margin-top: 16px; line-height: 1.55; }
 .mortality-table {
   width: 100%;
-  margin-top: 24px;
   border-collapse: collapse;
   font-size: clamp(.75rem, 2.25vw, 1rem);
   font-variant-numeric: tabular-nums;
@@ -138,8 +126,7 @@
   background: #648779;
 }
 .mortality-table td:nth-child(3) .mortality-bar { background: var(--forest2); }
-.mortality-finding { padding: 12px 16px; border-left: 4px solid var(--lime); background: #fff; }
-.mortality-source { color: #486055; font-size: .875rem; }
+.monitoring-columns .mortality-finding { margin-top: 12px; line-height: 1.5; }
 .mortality-detail { display: inline-block; margin-top: 12px; font-weight: 700; text-decoration: underline; }
 
 .data-lab [hidden] { display: none; }

@@ -55,13 +55,15 @@ function renderMortalityAnalysis() {
   mortalityFinding.textContent = finding;
 }
 
-document.querySelector('#mortality-summary').innerHTML =
-  `Bolívar pasó de <strong>${formatCount(total2024)}</strong> muertes en 2024 a <strong>${formatCount(total2025)}</strong> en 2025, una disminución del ${percentFormat.format((total2024 - total2025) / total2024)}.`;
+document.querySelector('#mortality-total').textContent = formatCount(total2025);
+document.querySelector('#mortality-summary').textContent =
+  `En 2024 se registraron ${formatCount(total2024)} fallecimientos. La variación en 2025 fue del ${changeFormat.format((total2025 - total2024) / total2024)}.`;
 mortalityView.addEventListener('change', renderMortalityAnalysis);
 renderMortalityAnalysis();
 
 const phenomenonSelect = document.querySelector('#phenomenon');
-const monitoringResult = document.querySelector('#monitoring-result');
+const monitoringMunicipal = document.querySelector('#monitoring-municipal');
+const monitoringMortality = document.querySelector('#muertes-causas-externas');
 const monitoringData = {
   homicidios: {
     label: 'Homicidios intencionales',
@@ -74,15 +76,19 @@ const monitoringData = {
     municipalities: territorial.violence.municipalities,
     column: 2,
     source: territorial.violence.source
-  }
+  },
+  'causas-externas': { panel: monitoringMortality }
 };
 
 function renderMonitoring() {
   const dataset = monitoringData[phenomenonSelect.value] ?? monitoringData.homicidios;
+  monitoringMortality.hidden = dataset.panel !== monitoringMortality;
+  monitoringMunicipal.hidden = !monitoringMortality.hidden;
+  if (dataset.panel) return;
   const { label, period, cutoff, municipalities, column, source } = dataset;
   const top = rankCases(municipalities, column).slice(0, 5);
   const maximum = top[0]?.[column] || 1;
-  monitoringResult.innerHTML = `
+  monitoringMunicipal.innerHTML = `
     <div class="monitoring-columns">
       <div>
         <h3>${label}</h3>
@@ -104,9 +110,24 @@ function renderMonitoring() {
     </div>`;
 }
 
-phenomenonSelect.addEventListener('change', renderMonitoring);
+phenomenonSelect.addEventListener('change', () => {
+  if (location.hash === '#muertes-causas-externas' && phenomenonSelect.value !== 'causas-externas') {
+    history.replaceState(history.state, '', '#overview-title');
+  }
+  renderMonitoring();
+});
+
+function openMortalityFromLink() {
+  if (location.hash !== '#muertes-causas-externas') return;
+  phenomenonSelect.value = 'causas-externas';
+  renderMonitoring();
+  document.querySelector('#overview-title').scrollIntoView();
+}
+
+window.addEventListener('hashchange', openMortalityFromLink);
 document.querySelector('#published-phenomena').textContent = `${Object.keys(monitoringData).length} con datos disponibles`;
-renderMonitoring();
+if (location.hash === '#muertes-causas-externas') openMortalityFromLink();
+else renderMonitoring();
 const toggle=document.querySelector('.nav button'),menu=document.querySelector('#menu');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open)});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 
 const projects=[
