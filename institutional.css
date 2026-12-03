@@ -106,6 +106,20 @@ body { background: var(--forest); }
 .product-catalog summary { cursor: pointer; padding: 12px 0 2px; font-weight: 600; }
 .product-catalog details p { margin: 12px 0; line-height: 1.5; font-size: .9rem; }
 .product-catalog a { color: var(--lime); text-decoration: underline; }
+.catalog-scroll {
+  max-height: min(32rem, 65vh);
+  overflow-y: auto;
+  padding-inline: 3px 10px;
+  margin-top: 8px;
+  scrollbar-color: #a7baaa var(--forest2);
+}
+
+.catalog-list { margin: 0; padding: 0; list-style: none; }
+.catalog-list li { padding: 12px 0; line-height: 1.45; }
+.catalog-list li + li { border-top: 1px solid #688477; }
+.catalog-list a { font-weight: 600; text-underline-offset: .16em; }
+.product-catalog .catalog-list p { margin: 6px 0 0; color: #d4e0d9; }
+.catalog-status { margin-top: 10px; padding-top: 12px; border-top: 1px solid #688477; color: #d4e0d9; }
 
 .cooperation {
   padding: clamp(48px, 7vw, 96px) var(--section-padding);
