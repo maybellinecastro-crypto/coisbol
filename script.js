@@ -62,8 +62,11 @@ mortalityView.addEventListener('change', renderMortalityAnalysis);
 renderMortalityAnalysis();
 
 const phenomenonSelect = document.querySelector('#phenomenon');
+const monitoringYear = document.querySelector('#monitoring-year');
+const monitoringYearField = document.querySelector('.monitoring-year-field');
 const monitoringMunicipal = document.querySelector('#monitoring-municipal');
 const monitoringMortality = document.querySelector('#muertes-causas-externas');
+const mortalitySource = 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL.';
 const monitoringData = {
   homicidios: {
     label: 'Homicidios intencionales',
@@ -77,15 +80,23 @@ const monitoringData = {
     column: 2,
     source: territorial.violence.source
   },
-  'causas-externas': { panel: monitoringMortality }
+  'causas-externas': { panel: monitoringMortality },
+  suicidios: territorial.mortality.suicidio,
+  transito: territorial.mortality.transito,
+  accidental: territorial.mortality.accidental
 };
 
 function renderMonitoring() {
   const dataset = monitoringData[phenomenonSelect.value] ?? monitoringData.homicidios;
   monitoringMortality.hidden = dataset.panel !== monitoringMortality;
   monitoringMunicipal.hidden = !monitoringMortality.hidden;
+  monitoringYearField.hidden = !dataset.totals;
   if (dataset.panel) return;
-  const { label, period, cutoff, municipalities, column, source } = dataset;
+  const { label, cutoff, municipalities, totals, source = mortalitySource } = dataset;
+  const period = totals ? monitoringYear.value : dataset.period;
+  const column = totals ? Number(monitoringYear.value) - 2023 : dataset.column;
+  const municipalSubtotal = sumCases(municipalities, column);
+  const total = totals?.[column - 1] ?? municipalSubtotal;
   const top = rankCases(municipalities, column).slice(0, 5);
   const maximum = top[0]?.[column] || 1;
   monitoringMunicipal.innerHTML = `
@@ -93,8 +104,8 @@ function renderMonitoring() {
       <div>
         <h3>${label}</h3>
         <p>${period}</p>
-        <strong class="monitoring-total">${formatCount(sumCases(municipalities, column))}</strong>
-        <p>Registros acumulados en Bolívar</p>
+        <strong class="monitoring-total">${formatCount(total)}</strong>
+        <p>${totals ? 'Fallecimientos en Bolívar' : 'Registros acumulados en Bolívar'}</p>
       </div>
       <div>
         <h4>Municipios con mayor número de registros</h4>
@@ -107,9 +118,11 @@ function renderMonitoring() {
     <div class="monitoring-source">
       <p>Fuente: ${source}</p>
       ${cutoff ? `<p>Fecha de corte: ${cutoff}.</p>` : ''}
+      ${total !== municipalSubtotal ? `<p>El detalle municipal suma ${formatCount(municipalSubtotal)} fallecimientos. La cifra principal corresponde al total departamental de la fuente.</p>` : ''}
     </div>`;
 }
 
+monitoringYear.addEventListener('change', renderMonitoring);
 phenomenonSelect.addEventListener('change', () => {
   if (location.hash === '#muertes-causas-externas' && phenomenonSelect.value !== 'causas-externas') {
     history.replaceState(history.state, '', '#overview-title');
@@ -165,7 +178,7 @@ function getTerritorialResearch(key) {
       title: mortality.label,
       period: `Departamento de Bolívar · ${year}`,
       total: `${formatCount(mortality.totals[column - 1])} fallecimientos en el total departamental`,
-      source: 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL.',
+      source: mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
       insight: `El detalle municipal suma ${formatCount(subtotal)} fallecimientos. ${subtotal === mortality.totals[column - 1] ? 'Coincide con el total departamental.' : 'La tabla departamental y el detalle municipal informan totales diferentes.'}`,
       items: rankCases(mortality.municipalities, column).map(row => [row[0], row[column], formatCount(row[column])])

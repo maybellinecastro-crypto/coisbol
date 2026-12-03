@@ -9,6 +9,7 @@
 
 .monitoring-filter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: clamp(10px, 2vw, 20px);
   margin-top: 28px;
@@ -27,6 +28,14 @@
   padding-inline: 12px;
   font-size: 1rem;
 }
+
+.monitoring-year-field:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.monitoring-filter .monitoring-year-field select { flex: none; }
 
 #monitoring-result {
   margin-top: 18px;
@@ -138,4 +147,5 @@
 
 @media (max-width: 720px) {
   .monitoring-columns { grid-template-columns: 1fr; }
+  .monitoring-year-field { flex-basis: 100%; }
 }
