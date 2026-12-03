@@ -47,9 +47,40 @@
 
 .monitoring-columns {
   display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 24px;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+  gap: clamp(16px, 3vw, 36px);
 }
+
+.monitoring-summary { align-self: start; padding-block: 6px; }
+.monitoring-summary h3 { color: var(--forest); font-size: clamp(1.12rem, 2vw, 1.38rem); }
+.monitoring-summary p { max-width: 43ch; line-height: 1.5; }
+.monitoring-summary h3 + p { color: var(--muted); font-size: .875rem; }
+
+.monitoring-chart {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.chart-track {
+  display: block;
+  min-width: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2ebe5;
+}
+.chart-track::before {
+  content: "";
+  display: block;
+  width: var(--chart-value);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chart-fill, var(--forest2));
+}
+.chart-value { color: var(--forest); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .monitoring-total {
   display: block;
@@ -65,21 +96,18 @@
   padding: 0;
   margin: 12px 0 0;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   list-style: none;
 }
 
 .monitoring-ranking li {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 2px 12px;
+  gap: 5px 12px;
+  font-size: .875rem;
 }
 
-.monitoring-ranking meter {
-  grid-column: 1 / -1;
-  width: 100%;
-  accent-color: var(--forest2);
-}
+.monitoring-ranking .chart-track { grid-column: 1 / -1; }
 
 .monitoring-source {
   margin-top: 22px;
@@ -109,9 +137,8 @@
 .mortality-controls select {
   appearance: auto;
   padding: 8px 12px;
-  border: 1px solid #a2b6a9;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
 }
 .mortality-table {
   width: 100%;
@@ -119,24 +146,48 @@
   font-size: clamp(.75rem, 2.25vw, 1rem);
   font-variant-numeric: tabular-nums;
 }
-.mortality-table caption { padding-bottom: 8px; text-align: left; font-weight: 700; }
-.mortality-table :is(th, td) { padding: 9px clamp(4px, 1.4vw, 16px); text-align: left; border-bottom: 1px solid var(--line); }
+.mortality-table caption { padding-bottom: 7px; text-align: left; font-weight: 700; color: var(--forest); }
+.mortality-table thead th { font-size: .8rem; color: var(--muted); }
+.mortality-table :is(th, td) {
+  padding: 9px clamp(4px, 1vw, 12px);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
 .mortality-table :is(th, td):first-child { padding-left: 0; }
 .mortality-table :is(th, td):last-child { padding-right: 0; }
 .mortality-table :is(th, td):nth-child(2),
 .mortality-table :is(th, td):nth-child(3) { width: 23%; }
-.mortality-table td small { display: inline-block; white-space: nowrap; color: #486055; }
-.mortality-bar {
-  display: block;
-  width: var(--bar-width);
-  height: 5px;
-  margin-top: 5px;
-  border-radius: 4px;
-  background: #648779;
+.mortality-table td small { display: inline-block; white-space: nowrap; color: var(--muted); }
+.mortality-table .chart-track { margin-top: 5px; }
+.mortality-table td:nth-child(2) { --chart-fill: #648779; }
+.monitoring-columns .mortality-finding {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--lime);
+  border-radius: 0 8px 8px 0;
+  background: var(--paper);
+  font-size: .875rem;
+  line-height: 1.5;
 }
-.mortality-table td:nth-child(3) .mortality-bar { background: var(--forest2); }
-.monitoring-columns .mortality-finding { margin-top: 12px; line-height: 1.5; }
 .mortality-detail { display: inline-block; margin-top: 12px; font-weight: 700; text-decoration: underline; }
+
+.project-insight { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mini-bars { display: grid; gap: 8px; }
+.mini-bars > div {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, .9fr) minmax(2rem, 1.4fr) minmax(3.5rem, auto);
+  align-items: center;
+  gap: 8px;
+  color: var(--forest);
+  font-size: .8rem;
+}
+.mini-bars .qualitative-row { grid-template-columns: minmax(0, 1fr) auto; }
+.mini-bars b { text-align: right; }
+.mini-bars:empty { display: none; }
+
+.data-bar { transition: background-color .2s, box-shadow .2s; }
+.data-bar:hover, .data-bar.active { background: var(--paper); box-shadow: inset 0 0 0 1px #91ad9f; }
+.data-bar:focus-visible { outline: 2px solid var(--forest2); outline-offset: -2px; }
 
 .data-lab [hidden] { display: none; }
 .interactive-bars.territorial-bars {
@@ -148,4 +199,10 @@
 @media (max-width: 720px) {
   .monitoring-columns { grid-template-columns: 1fr; }
   .monitoring-year-field { flex-basis: 100%; }
+}
+
+@media (max-width: 420px) {
+  .mortality-table :is(th, td):nth-child(2),
+  .mortality-table :is(th, td):nth-child(3) { width: 18%; }
+  .mortality-table td small { display: block; }
 }

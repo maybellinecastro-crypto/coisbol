@@ -3,6 +3,7 @@ const countFormat = new Intl.NumberFormat('es-CO');
 const formatCount = value => countFormat.format(value);
 const sumCases = (rows, column) => rows.reduce((sum, row) => sum + row[column], 0);
 const rankCases = (rows, column) => [...rows].sort((a, b) => b[column] - a[column]);
+const chartBar = percent => `<span class="chart-track" aria-hidden="true" style="--chart-value:${percent}%"></span>`;
 
 const mortalityView = document.querySelector('#mortality-view');
 const mortalityRows = document.querySelector('#mortality-rows');
@@ -48,7 +49,7 @@ function renderMortalityAnalysis() {
   mortalityCaption.textContent = caption;
   mortalityRows.innerHTML = rows.map(([label, previous, current]) => {
     const cells = [previous, current].map(value => `
-      <td>${formatCount(value)}<span class="mortality-bar" aria-hidden="true" style="--bar-width:${100 * value / maximum}%"></span></td>
+      <td><span class="chart-value">${formatCount(value)}</span>${chartBar(100 * value / maximum)}</td>
     `).join('');
     return `<tr><th scope="row">${label}</th>${cells}<td>${signedCountFormat.format(current - previous)} <small>(${changeFormat.format((current - previous) / previous)})</small></td></tr>`;
   }).join('');
@@ -101,17 +102,17 @@ function renderMonitoring() {
   const maximum = top[0]?.[column] || 1;
   monitoringMunicipal.innerHTML = `
     <div class="monitoring-columns">
-      <div>
+      <div class="monitoring-summary">
         <h3>${label}</h3>
         <p>${period}</p>
         <strong class="monitoring-total">${formatCount(total)}</strong>
         <p>${totals ? 'Fallecimientos en Bolívar' : 'Registros acumulados en Bolívar'}</p>
       </div>
-      <div>
+      <div class="monitoring-chart">
         <h4>Municipios con mayor número de registros</h4>
         <ol class="monitoring-ranking">
-          ${top.map(row => `<li><span>${row[0]}</span><strong>${formatCount(row[column])}</strong>
-            <meter min="0" max="${maximum}" value="${row[column]}" aria-hidden="true"></meter></li>`).join('')}
+          ${top.map(row => `<li><span>${row[0]}</span><strong class="chart-value">${formatCount(row[column])}</strong>
+            ${chartBar(100 * row[column] / maximum)}</li>`).join('')}
         </ol>
       </div>
     </div>
@@ -150,7 +151,7 @@ const projects=[
 {chartKey:'suicidio',category:'mortalidad',tag:'Salud pública',period:'2024–2025',title:territorial.mortality.suicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.suicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.suicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
 {chartKey:'homicidio',category:'mortalidad',tag:'Seguridad ciudadana',period:'2024–2025',title:territorial.mortality.homicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.homicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.homicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
 {chartKey:'transito',category:'mortalidad',tag:'Seguridad vial',period:'2024–2025',title:territorial.mortality.transito.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.transito.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.transito.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
-{category:'justicia',tag:'Justicia propia',period:'Análisis cualitativo',title:'Justicia propia étnica en San Basilio de Palenque',description:'Estudia el pluralismo jurídico y la relación entre prácticas comunitarias, identidad territorial y justicia ordinaria.',stat:'7',statLabel:'categorías de análisis',finding:'La justicia propia se sostiene en territorio, autonomía, memoria, oralidad y reparación, y requiere articulación institucional sin subordinación.',bars:[['Pluralismo',100,'Clave'],['Territorio',92,'Clave'],['Autonomía',88,'Clave']]},
+{category:'justicia',tag:'Justicia propia',period:'Análisis cualitativo',title:'Justicia propia étnica en San Basilio de Palenque',description:'Estudia el pluralismo jurídico y la relación entre prácticas comunitarias, identidad territorial y justicia ordinaria.',stat:'7',statLabel:'categorías de análisis',finding:'La justicia propia se sostiene en territorio, autonomía, memoria, oralidad y reparación, y requiere articulación institucional sin subordinación.',bars:[['Pluralismo',null,'Clave'],['Territorio',null,'Clave'],['Autonomía',null,'Clave']]},
 {chartKey:'slj',category:'justicia',tag:'Acceso a justicia',period:'2026',title:'Sistemas Locales de Justicia en Bolívar',description:'Evalúa cobertura, funcionamiento, barreras y conflictos que limitan el acceso territorial a la justicia.',stat:'7 de 46',statLabel:'municipios con SLJ formalizado',finding:'La cobertura formal alcanza aproximadamente 15% de los municipios y persisten brechas de operatividad, articulación y sostenibilidad.',bars:[['Formalizados',15.2,'7'],['Sin formalizar',84.8,'39'],['Meta proyectada',80.4,'80,4%']]},
 {chartKey:'libertad',category:'derechos',tag:'Derechos humanos',period:'2024–2025',title:'Libertad religiosa en el sur de Bolívar',description:'Documenta riesgos, amenazas y barreras para el ejercicio de la libertad religiosa en zonas priorizadas.',stat:'8 de 12',statLabel:'identificaron a los GAO como amenaza',finding:'La muestra focalizada evidencia extorsión, restricciones a la movilidad y desconfianza institucional que favorece el subregistro.',bars:[['Muestra',100,'12'],['Señalan GAO',66.7,'8'],['Municipios',41.7,'5']]},
 {chartKey:'desplazamiento',category:'derechos',tag:'Desplazamiento',period:'2022–2025',title:'Dinámicas territoriales del desplazamiento forzado',description:'Compara tendencias, causas y respuestas institucionales en las ZODES Magdalena Medio y Loba.',stat:'215',statLabel:'eventos nacionales de confinamiento en 2023',finding:'En 2023 aumentaron tanto los eventos de desplazamiento masivo como los confinamientos frente a 2022.',bars:[['Desp. 2022',67,'144'],['Conf. 2022',61,'132'],['Desp. 2023',72,'154'],['Conf. 2023',100,'215']]}
@@ -212,14 +213,14 @@ function renderDataset(key){
   interactiveBars.scrollTop = 0;
   dataPeriod.textContent=dataset.period;dataTotal.textContent=dataset.total;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
   interactiveBars.setAttribute('aria-label',`${dataset.title}. ${dataset.total}`);
-  interactiveBars.innerHTML=dataset.items.map((item,index)=>`<button class="data-bar${index===0?' active':''}" type="button" style="--bar:${item[1]/maximum*100}%" data-label="${item[0]}" data-value="${item[2]}"><span>${item[0]}</span><i class="data-bar-track"><i class="data-bar-fill"></i></i><b>${item[2]}</b></button>`).join('');
+  interactiveBars.innerHTML=dataset.items.map((item,index)=>`<button class="data-bar${index===0?' active':''}" type="button" data-label="${item[0]}" data-value="${item[2]}"><span>${item[0]}</span>${chartBar(item[1]/maximum*100)}<b class="chart-value">${item[2]}</b></button>`).join('');
   const focusBar=bar=>{interactiveBars.querySelectorAll('.data-bar').forEach(item=>item.classList.remove('active'));bar.classList.add('active');dataFocus.innerHTML=`<strong>${bar.dataset.value}</strong>${bar.dataset.label}`};
   interactiveBars.querySelectorAll('.data-bar').forEach(bar=>{bar.addEventListener('pointerenter',()=>focusBar(bar));bar.addEventListener('focus',()=>focusBar(bar));bar.addEventListener('click',()=>focusBar(bar))});
   focusBar(interactiveBars.querySelector('.data-bar'));
 }
 function renderProjects(filter){
   const visible = projects.filter(project => project.category === filter);
-  projectGrid.innerHTML=visible.map(project=>`<article class="project-card" data-category="${project.category}"><div class="project-meta"><span>${project.tag}</span><time>${project.period}</time></div><h3>${project.title}</h3><p>${project.description}</p><div><div class="project-insight"><div class="project-number"><strong>${project.stat}</strong><span>${project.statLabel}</span></div><div class="mini-bars">${project.bars.map(bar=>`<div><span>${bar[0]}</span><i style="--value:${bar[1]}%"></i><b>${bar[2]}</b></div>`).join('')}</div></div><div class="project-finding">${project.finding}</div>${project.chartKey?`<button class="project-chart-button" type="button" data-chart="${project.chartKey}">Explorar datos</button>`:''}</div></article>`).join('')||'<p class="research-empty">No hay investigaciones en esta categoría.</p>';
+  projectGrid.innerHTML=visible.map(project=>`<article class="project-card" data-category="${project.category}"><div class="project-meta"><span>${project.tag}</span><time>${project.period}</time></div><h3>${project.title}</h3><p>${project.description}</p><div><div class="project-insight"><div class="project-number"><strong>${project.stat}</strong><span>${project.statLabel}</span></div><div class="mini-bars">${project.bars.map(bar=>`<div class="${bar[1] === null ? 'qualitative-row' : ''}"><span>${bar[0]}</span>${bar[1] === null ? '' : chartBar(bar[1])}<b class="chart-value">${bar[2]}</b></div>`).join('')}</div></div><div class="project-finding">${project.finding}</div>${project.chartKey?`<button class="project-chart-button" type="button" data-chart="${project.chartKey}">Explorar datos</button>`:''}</div></article>`).join('')||'<p class="research-empty">No hay investigaciones en esta categoría.</p>';
   projectGrid.querySelectorAll('.project-chart-button').forEach(button=>button.addEventListener('click',()=>{dataSelect.value=button.dataset.chart;renderDataset(button.dataset.chart);document.querySelector('#data-lab').scrollIntoView({behavior:'smooth',block:'center'})}));
 }
 dataSelect.addEventListener('change',event=>renderDataset(event.target.value));
