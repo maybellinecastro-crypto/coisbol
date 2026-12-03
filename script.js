@@ -22,11 +22,7 @@ const monitoringData = {
 };
 
 function renderMonitoring() {
-  const dataset = monitoringData[phenomenonSelect.value];
-  if (!dataset) {
-    monitoringResult.innerHTML = '<p>Información en proceso de incorporación.</p>';
-    return;
-  }
+  const dataset = monitoringData[phenomenonSelect.value] ?? monitoringData.homicidios;
   const { label, period, cutoff, municipalities, column, source } = dataset;
   const top = rankCases(municipalities, column).slice(0, 5);
   const maximum = top[0]?.[column] || 1;
