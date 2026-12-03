@@ -142,6 +142,12 @@ window.coisbolData = {
       label: "Homicidios",
       totals: [761,778],
       sex: { men: [710, 733], women: [51, 45] },
+      ageProfile: {
+        year: 2025,
+        territory: "Bolívar, excepto Cartagena",
+        source: "COISBOL, Una mirada al fenómeno del homicidio en el departamento de Bolívar durante el año 2025, figura 1.",
+        groups: [["Menores de 15 años", 1], ["15 a 29 años", 175], ["30 a 44 años", 150], ["45 a 59 años", 51], ["60 años o más", 10]]
+      },
       municipalities: [
         ["Magangué",29,30],
         ["Achí",9,4],

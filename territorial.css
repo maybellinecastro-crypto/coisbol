@@ -210,6 +210,22 @@
 .data-bar.active:focus-visible { outline-color: var(--lime); }
 
 .data-lab [hidden] { display: none; }
+.data-focus-coverage { margin: 8px 0 0; }
+.data-demographics {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #365448;
+  border-radius: 14px;
+  color: #dce9e2;
+  font-size: 13px;
+  line-height: 20px;
+}
+.data-demographics h5 { margin: 0 0 4px; color: var(--lime); font-size: 14px; }
+.data-demographics p { margin: 0; }
+.data-demographics .data-demographics-source { margin-top: 4px; color: #c7d9cf; font-size: 12px; }
+
 .interactive-bars.territorial-bars {
   max-height: 28rem;
   overflow-y: auto;

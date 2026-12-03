@@ -155,6 +155,29 @@ function municipalResearchItems(municipalities, column, year, compareYears = fal
   });
 }
 
+function getMortalityDemographics(mortality, column, year) {
+  const men = mortality.sex.men[column - 1];
+  const women = mortality.sex.women[column - 1];
+  const totalBySex = men + women;
+  const share = count => municipalShareFormat.format(count / totalBySex);
+  const demographics = [{
+    title: `Por sexo · Bolívar, ${year}`,
+    summary: `De las ${formatCount(totalBySex)} víctimas registradas, ${formatCount(men)} eran hombres (${share(men)}) y ${formatCount(women)} eran mujeres (${share(women)}).`
+  }];
+  const profile = mortality.ageProfile;
+  if (profile?.year === year) {
+    const total = sumCases(profile.groups, 1);
+    const [[firstGroup, firstCount], [secondGroup, secondCount]] = rankCases(profile.groups, 1);
+    const ageShare = municipalShareFormat.format((firstCount + secondCount) / total);
+    demographics.push({
+      title: `Por edad · ${profile.territory}, ${year}`,
+      summary: `Los grupos con más víctimas fueron el de ${firstGroup} (${firstCount}) y el de ${secondGroup} (${secondCount}). Juntos representaron el ${ageShare} de los ${formatCount(total)} casos del estudio.`,
+      source: profile.source
+    });
+  }
+  return demographics;
+}
+
 function getTerritorialResearch(key) {
   const mortality = territorial.mortality[key];
   if (mortality) {
@@ -169,6 +192,7 @@ function getTerritorialResearch(key) {
       source: mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
       insight: `El detalle municipal suma ${formatCount(subtotal)} fallecimientos. ${subtotal === mortality.totals[column - 1] ? 'Coincide con el total departamental.' : 'La tabla departamental y el detalle municipal informan totales diferentes.'}`,
+      demographics: getMortalityDemographics(mortality, column, year),
       items: municipalResearchItems(mortality.municipalities, column, year, true)
     };
   }
@@ -192,6 +216,8 @@ function getTerritorialResearch(key) {
 researchYear.addEventListener('change', () => renderDataset(dataSelect.value));
 
 const projectGrid=document.querySelector('#project-grid'),dataSelect=document.querySelector('#dataset-select'),interactiveBars=document.querySelector('#interactive-bars'),dataPeriod=document.querySelector('#data-period'),dataTotal=document.querySelector('#data-total'),dataKicker=document.querySelector('#data-kicker'),dataTitle=document.querySelector('#data-title'),dataInsight=document.querySelector('#data-insight'),dataFocus=document.querySelector('#data-focus'),dataSource=document.querySelector('#data-source'),dataScope=document.querySelector('#data-scope');
+const dataDemographics = document.querySelector('#data-demographics');
+
 function renderDataset(key){
   const dataset = getTerritorialResearch(key);
   const maximum = Math.max(1, ...dataset.items.map(item => item[1]));
@@ -200,6 +226,14 @@ function renderDataset(key){
   interactiveBars.scrollTop = 0;
   dataPeriod.textContent=dataset.period;dataTotal.textContent=dataset.total;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
   interactiveBars.setAttribute('aria-label',`${dataset.title}. ${dataset.total}`);
+  dataDemographics.hidden = !dataset.demographics;
+  dataDemographics.innerHTML = (dataset.demographics ?? []).map(({title, summary, source}) => `
+    <div>
+      <h5>${title}</h5>
+      <p>${summary}</p>
+      ${source ? `<p class="data-demographics-source">${source}</p>` : ''}
+    </div>
+  `).join('');
   interactiveBars.innerHTML = dataset.items.map(([label, count, value]) => `<button class="data-bar" type="button"><span>${label}</span>${chartBar(count / maximum * 100)}<b class="chart-value">${value}</b></button>`).join('');
   const bars = [...interactiveBars.querySelectorAll('.data-bar')];
   let activeIndex = -1;
@@ -212,6 +246,12 @@ function renderDataset(key){
     const heading = document.createElement('strong');
     heading.textContent = analysis ? label : value;
     dataFocus.replaceChildren(heading, analysis ?? label);
+    if (analysis) {
+      const coverage = document.createElement('p');
+      coverage.className = 'data-focus-coverage';
+      coverage.textContent = 'El detalle municipal solo incluye el total de casos.';
+      dataFocus.append(coverage);
+    }
   };
   bars.forEach((bar, index) => {
     bar.addEventListener('pointerenter', () => focusBar(index));
