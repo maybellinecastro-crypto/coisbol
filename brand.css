@@ -5,19 +5,40 @@
 
 .brand img {
   display: block;
-  width: 164px;
+  width: clamp(230px, 25vw, 360px);
+  height: auto;
+}
+
+.territory-brand {
+  display: block;
+  width: clamp(150px, 17vw, 230px);
+  height: auto;
+  margin-bottom: 18px;
+}
+
+.institutional-brand {
+  width: min(100%, 560px);
+  margin-top: 24px;
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 16px;
+  background: var(--forest);
+}
+
+.institutional-brand img {
+  display: block;
+  width: 100%;
   height: auto;
 }
 
 .footer-brand > img {
   display: block;
-  width: 172px;
+  width: min(410px, 100%);
   height: auto;
   margin-bottom: 8px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 540px) {
   .brand img {
-    width: 142px;
+    width: min(255px, calc(100vw - 132px));
   }
 }
