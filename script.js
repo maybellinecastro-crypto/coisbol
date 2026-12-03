@@ -189,7 +189,6 @@ function getTerritorialResearch(key) {
     return {
       kicker: 'Muertes por causas externas',
       title: mortality.label,
-      period: `Departamento de Bolívar · ${year}`,
       source: mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
       insight: `${formatCount(subtotal)} fallecimientos en el detalle municipal.`,
@@ -204,7 +203,6 @@ function getTerritorialResearch(key) {
     return {
       kicker: 'Registros médico-legales',
       title: key === 'pareja' ? 'Violencia de pareja' : 'Violencia intrafamiliar',
-      period: `Departamento de Bolívar · ${year}`,
       total: `${formatCount(sumCases(municipalities, column))} registros en ${year}`,
       source,
       scope: 'Municipio o distrito donde ocurrió el hecho, según la tabla entregada.',
@@ -218,6 +216,7 @@ researchYear.addEventListener('change', () => renderDataset(dataSelect.value));
 
 const projectGrid=document.querySelector('#project-grid'),dataSelect=document.querySelector('#dataset-select'),interactiveBars=document.querySelector('#interactive-bars'),dataPeriod=document.querySelector('#data-period'),dataTotal=document.querySelector('#data-total'),dataKicker=document.querySelector('#data-kicker'),dataTitle=document.querySelector('#data-title'),dataInsight=document.querySelector('#data-insight'),dataFocus=document.querySelector('#data-focus'),dataSource=document.querySelector('#data-source'),dataScope=document.querySelector('#data-scope');
 const dataDemographics = document.querySelector('#data-demographics');
+const dataChartMeta = document.querySelector('.data-chart-meta');
 
 function renderDataset(key){
   const dataset = getTerritorialResearch(key);
@@ -227,7 +226,9 @@ function renderDataset(key){
   interactiveBars.scrollTop = 0;
   dataTotal.hidden = !dataset.total;
   dataTotal.textContent = dataset.total ?? '';
-  dataPeriod.textContent=dataset.period;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
+  dataPeriod.textContent = dataset.period ?? '';
+  dataChartMeta.hidden = !dataset.period && !dataset.total;
+  dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
   interactiveBars.setAttribute('aria-label', dataset.total ? `${dataset.title}. ${dataset.total}` : dataset.title);
   dataDemographics.hidden = !dataset.demographics;
   dataDemographics.innerHTML = (dataset.demographics ?? []).map(({title, groups, total, showPercentages, highlighted, summary, source}) => `
