@@ -1,5 +1,6 @@
 const { observatory, violence, mortality } = window.coisbolData;
 const views = {
+  zodes: { label: 'Mapa de ZODES' },
   intrafamiliar: { ...violence, label: 'violencia intrafamiliar', column: 2 },
   pareja: { ...violence, label: 'violencia de pareja', column: 1 },
   homicidios: { ...observatory, label: 'homicidios intencionales', column: 1, distinguishMissing: true },
@@ -17,6 +18,65 @@ const requestedView = new URLSearchParams(location.search).get('fenomeno');
 const view = Object.hasOwn(views, requestedView) ? views[requestedView] : views.intrafamiliar;
 const { municipalities, year, period, cutoff, source, label: phenomenon, column,
   departmentTotal, distinguishMissing } = view;
+const isZodes = view === views.zodes;
+const zodesColors = {
+  Dique: '#c2e80f',
+  'Isla de Mompox': '#295c4a',
+  'La Mojana': '#477a63',
+  Loba: '#9ec9ad',
+  'Magdalena Medio': '#d4e0d9',
+  'Montes de María': '#132520',
+  Norte: '#3d6152'
+};
+// Áreas en km² conservadas del mapa de ZODES entregado a COISBOL.
+const municipalityAreas = {
+  mahates: 432.1,
+  arroyohondo: 163.69,
+  arjona: 587.19,
+  calamar: 255.59,
+  soplaviento: 92.55,
+  sancristobal: 42.25,
+  sanestanislao: 211.56,
+  villanueva: 133.03,
+  hatillodeloba: 194.02,
+  margarita: 292.62,
+  sanfernando: 317.78,
+  mompos: 651.58,
+  cicuco: 132.02,
+  talaiguanuevo: 249.09,
+  sanjacintodelcauca: 569.46,
+  montecristo: 2090.72,
+  tiquisio: 761.96,
+  achi: 950.76,
+  pinillos: 774.82,
+  magangue: 1129.99,
+  norosi: 415.85,
+  rioviejo: 844.26,
+  regidor: 183.24,
+  altosdelrosario: 303.39,
+  barrancodeloba: 430.21,
+  sanmartindeloba: 449.55,
+  elpenon: 318.55,
+  cantagallo: 879.59,
+  sanpablo: 2018.56,
+  santarosadelsur: 2380.12,
+  simiti: 1352.84,
+  morales: 1345.75,
+  arenal: 461.36,
+  cordoba: 596.87,
+  zambrano: 309.31,
+  sanjacinto: 442.65,
+  marialabaja: 561.02,
+  sanjuannepomuceno: 630.81,
+  elguamo: 382.98,
+  elcarmendebolivar: 945.75,
+  turbana: 191.08,
+  turbaco: 202.58,
+  santarosa: 154.61,
+  cartagenadeindias: 567.14,
+  clemencia: 85.33,
+  santacatalina: 164.57
+};
 const municipalityAliases = new Map([
   ['cartagena', 'cartagenadeindias'],
   ['carmendebolivar', 'elcarmendebolivar'],
@@ -26,25 +86,33 @@ function normalize(name) {
   const key = name.normalize('NFD').replace(/[\u0300-\u036f]|\s/g, '').toLowerCase();
   return municipalityAliases.get(key) ?? key;
 }
-const records = new Map(municipalities.map(row => [normalize(row[0]), row[column]]));
+const records = new Map((municipalities ?? []).map(row => [normalize(row[0]), row[column]]));
 const number = new Intl.NumberFormat('es-CO');
 const missingColor = '#c6cdc9';
 const ranges = [
   [0, '#e8edeb', distinguishMissing ? '0 registros' : 'Sin registros'],
   [5, '#dceabd', '1–5'],
   [20, '#a9ca84', '6–20'],
-  [50, '#6aab79', '21–50'],
-  [100, '#367a58', '51–100'],
-  [Infinity, '#123e30', 'Más de 100']
+  [50, '#79a889', '21–50'],
+  [100, '#5b906e', '51–100'],
+  [Infinity, '#c2e80f', 'Más de 100']
 ];
 
-document.querySelector('#map-heading').textContent = `Bolívar · ${phenomenon} por municipio (${period ?? year})`;
-document.title = `${phenomenon.charAt(0).toUpperCase() + phenomenon.slice(1)} por municipio en Bolívar`;
-document.querySelector('#map-source').textContent = `Fuente: ${source.replace(/\.$/, '')}.${cutoff ? ` Fecha de corte: ${cutoff}.` : ''}`;
-const select = document.querySelector('#municipality');
+const heading = isZodes ? 'Bolívar · Mapa de ZODES' : `Bolívar · ${phenomenon}`;
+document.title = heading;
+document.querySelector('#map-heading').textContent = heading;
+document.querySelector('#map-period').textContent = isZodes
+  ? 'Subregiones del departamento de Bolívar'
+  : period ?? String(year);
+if (source) {
+  document.querySelector('#map-source').textContent = `Fuente: ${source.replace(/\.$/, '')}.${cutoff ? ` Fecha de corte: ${cutoff}.` : ''}`;
+}
 const legend = document.querySelector('#legend');
-const legendEntries = distinguishMissing ? [[null, missingColor, 'Sin dato en la tabla'], ...ranges] : ranges;
-for (const [, color, label] of legendEntries) {
+const countLegend = ranges.map(([, color, label]) => [label, color]);
+if (distinguishMissing) countLegend.unshift(['Sin dato en la tabla', missingColor]);
+const legendEntries = isZodes ? Object.entries(zodesColors) : countLegend;
+document.querySelector('#legend-title').textContent = isZodes ? 'Subregiones ZODES' : 'Registros por municipio';
+for (const [label, color] of legendEntries) {
   const item = document.createElement('span');
   const swatch = document.createElement('i');
   swatch.style.backgroundColor = color;
@@ -68,22 +136,35 @@ if (!window.L) {
   document.querySelector('#map').textContent = 'No se pudo cargar el mapa interactivo.';
 } else {
   const map = window.L.map('map');
-  const layers = new Map();
+  window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri, HERE, Garmin, FAO, NOAA, USGS'
+  }).addTo(map);
+  window.L.control.scale({ imperial: false }).addTo(map);
+  let mappedTotal = 0;
   const boundaries = window.L.geoJSON(window.municipalGeometry, {
     style(feature) {
       const count = records.get(normalize(feature.properties.name));
-      const fillColor = distinguishMissing && count === undefined
+      const countColor = distinguishMissing && count === undefined
         ? missingColor
         : ranges.find(([limit]) => (count ?? 0) <= limit)[1];
-      return { color: '#294d3d', weight: 1, fillColor, fillOpacity: .94 };
+      const fillColor = isZodes ? zodesColors[feature.properties.zodes] : countColor;
+      return { color: '#0e1815', weight: 1, fillColor, fillOpacity: .78 };
     },
     onEachFeature(feature, layer) {
       const { name, zodes } = feature.properties;
       const key = normalize(name);
       const count = records.get(key);
+      mappedTotal += count ?? 0;
       const detail = document.createElement('dl');
       const time = period ? ['Periodo', period] : ['Año', year];
-      for (const [label, value] of [['Municipio', name], ['Subregión', zodes], ['Registros', describeCount(count)], time]) {
+      const fields = [['Municipio', name], ['Subregión ZODES', zodes]];
+      if (isZodes) {
+        const area = municipalityAreas[key];
+        if (area !== undefined) fields.push(['Área (km²)', number.format(area)]);
+      } else {
+        fields.push(['Registros', describeCount(count)], time);
+      }
+      for (const [label, value] of fields) {
         const term = document.createElement('dt');
         const definition = document.createElement('dd');
         term.textContent = label;
@@ -93,28 +174,30 @@ if (!window.L) {
       layer.bindPopup(detail);
       layer.bindTooltip(detail.cloneNode(true), { sticky: true, className: 'municipal-detail' });
       layer.on('popupopen', () => layer.closeTooltip());
-      layer.on('click', () => { select.value = key; });
-      layers.set(key, { layer, name });
+      layer.on('mouseover', () => layer.setStyle({ color: '#fff', weight: 2, fillOpacity: .94 }));
+      layer.on('mouseout', () => boundaries.resetStyle(layer));
+      layer.on('add', () => {
+        const shape = layer.getElement();
+        shape.setAttribute('tabindex', '0');
+        shape.setAttribute('role', 'button');
+        shape.setAttribute('aria-label', name);
+        shape.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            layer.openPopup();
+          }
+        });
+      });
     }
   }).addTo(map);
   if (departmentTotal !== undefined) {
-    const mappedTotal = [...layers.keys()].reduce((sum, key) => sum + (records.get(key) ?? 0), 0);
     document.querySelector('#map-coverage').textContent =
       `Detalle municipal: ${number.format(mappedTotal)} registros. Total departamental informado: ${number.format(departmentTotal)}.`;
   }
-  map.fitBounds(boundaries.getBounds(), { padding: [12, 12] });
-
-  for (const [key, { name }] of [...layers].sort(([, a], [, b]) => a.name.localeCompare(b.name, 'es'))) {
-    select.add(new Option(name, key));
-  }
-  select.addEventListener('change', () => {
-    const selected = layers.get(select.value);
-    if (selected) {
-      map.panTo(selected.layer.getBounds().getCenter());
-      selected.layer.openPopup();
-    } else {
-      map.closePopup();
-      map.fitBounds(boundaries.getBounds(), { padding: [12, 12] });
-    }
+  const titlePanel = document.querySelector('header');
+  const legendPanel = document.querySelector('footer');
+  map.fitBounds(boundaries.getBounds(), {
+    paddingTopLeft: [12, titlePanel.offsetHeight + 20],
+    paddingBottomRight: [12, legendPanel.offsetHeight + 48]
   });
 }

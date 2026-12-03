@@ -150,9 +150,9 @@ researchFilters.forEach(button => button.addEventListener('click', () => {
 }));
 
 const mapViews={
-  zodes:{src:'/maps/zodes-bolivar.html',kicker:'Organización territorial',title:'Zonas de Desarrollo Económico y Social',description:'Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.',frameTitle:'Mapa interactivo de las ZODES de Bolívar'},
-  intrafamiliar: {src:'/maps/violencia-municipal.html?fenomeno=intrafamiliar', kicker:'Registros médico-legales · 2025', title:'Violencia intrafamiliar', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia intrafamiliar en Bolívar'},
-  pareja: {src:'/maps/violencia-municipal.html?fenomeno=pareja', kicker:'Registros médico-legales · 2025', title:'Violencia de pareja', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia de pareja en Bolívar'},
+  zodes:{src:'/maps/violencia-municipal.html?fenomeno=zodes',kicker:'Organización territorial',title:'Zonas de Desarrollo Económico y Social',description:'Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.',frameTitle:'Mapa interactivo de las ZODES de Bolívar'},
+  intrafamiliar: {src:'/maps/violencia-municipal.html?fenomeno=intrafamiliar', kicker:'Registros médico-legales · 2025', title:'Violencia intrafamiliar', description:'Consulta los casos por municipio registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia intrafamiliar en Bolívar'},
+  pareja: {src:'/maps/violencia-municipal.html?fenomeno=pareja', kicker:'Registros médico-legales · 2025', title:'Violencia de pareja', description:'Consulta los casos por municipio registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia de pareja en Bolívar'},
   homicidios: {
     src: '/maps/violencia-municipal.html?fenomeno=homicidios',
     kicker: territorial.observatory.period,
