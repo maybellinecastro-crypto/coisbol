@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registros médico-legales por municipio en Bolívar</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #132520; background: #f0f5f1; }
+    header { padding: 12px 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.1rem; }
+    label { font-weight: 600; }
+    select { max-width: 100%; font: inherit; }
+    #map { height: max(290px, calc(100vh - 160px)); background: #e5eee8; }
+    footer { padding: 8px 16px; font-size: .82rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px; }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .legend i { display: inline-block; width: .8rem; height: .8rem; border: 1px solid #52675a; }
+    dt { font-weight: 600; } dd { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="map-heading"></h1>
+    <label for="municipality">Municipio o distrito</label>
+    <select id="municipality"><option value="">Selecciona un territorio</option></select>
+  </header>
+  <div id="map" aria-label="Mapa interactivo de Bolívar"></div>
+  <footer>
+    <div class="legend" id="legend" aria-label="Rangos de registros"></div>
+    <div>Fuente: Instituto Nacional de Medicina Legal y Ciencias Forenses.</div>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="territorial-data.js"></script>
+  <script src="municipal-geometry.js"></script>
+  <script src="violencia-municipal.js"></script>
+</body>
+</html>

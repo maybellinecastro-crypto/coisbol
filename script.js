@@ -1,15 +1,69 @@
-const periods={semester:{total:148,label:'Últimos 30 días',scale:1},quarter:{total:92,label:'Abril a junio',scale:.86},month:{total:36,label:'Junio de 2026',scale:.72}};
-const select=document.querySelector('#period'),records=document.querySelector('#records'),recordLabel=document.querySelector('#records-label'),total=document.querySelector('#total'),layers=document.querySelectorAll('.chart>img:not(.grid)');
-select.addEventListener('change',e=>{const p=periods[e.target.value];records.textContent=p.total;recordLabel.textContent=p.label;total.textContent=p.total;layers.forEach(x=>x.style.transform=`scaleX(${p.scale})`)});
+const territorial = window.coisbolData;
+const countFormat = new Intl.NumberFormat('es-CO');
+const formatCount = value => countFormat.format(value);
+const sumCases = (rows, column) => rows.reduce((sum, row) => sum + row[column], 0);
+const rankCases = (rows, column) => [...rows].sort((a, b) => b[column] - a[column]);
+
+const phenomenonSelect = document.querySelector('#phenomenon');
+const monitoringResult = document.querySelector('#monitoring-result');
+const monitoringData = {
+  homicidios: {
+    label: 'Homicidios intencionales',
+    ...territorial.observatory,
+    column: 1,
+    source: 'Policía Nacional de Colombia – DIJIN, Sistema de Información Estadístico, Delincuencial, Contravencional y Operativo (SIEDCO).'
+  },
+  intrafamiliar: {
+    label: 'Violencia intrafamiliar',
+    period: String(territorial.violence.year),
+    municipalities: territorial.violence.municipalities,
+    column: 2,
+    source: territorial.violence.source
+  }
+};
+
+function renderMonitoring() {
+  const dataset = monitoringData[phenomenonSelect.value];
+  if (!dataset) {
+    monitoringResult.innerHTML = '<p>Información en proceso de incorporación.</p>';
+    return;
+  }
+  const { label, period, cutoff, municipalities, column, source } = dataset;
+  const top = rankCases(municipalities, column).slice(0, 5);
+  const maximum = top[0]?.[column] || 1;
+  monitoringResult.innerHTML = `
+    <div class="monitoring-columns">
+      <div>
+        <h3>${label}</h3>
+        <p>${period}</p>
+        <strong class="monitoring-total">${formatCount(sumCases(municipalities, column))}</strong>
+        <p>Registros acumulados en Bolívar</p>
+      </div>
+      <div>
+        <h4>Municipios con mayor número de registros</h4>
+        <ol class="monitoring-ranking">
+          ${top.map(row => `<li><span>${row[0]}</span><strong>${formatCount(row[column])}</strong>
+            <meter min="0" max="${maximum}" value="${row[column]}" aria-hidden="true"></meter></li>`).join('')}
+        </ol>
+      </div>
+    </div>
+    <div class="monitoring-source">
+      <p>Fuente: ${source}</p>
+      ${cutoff ? `<p>Fecha de corte: ${cutoff}.</p>` : ''}
+    </div>`;
+}
+
+phenomenonSelect.addEventListener('change', renderMonitoring);
+renderMonitoring();
 const toggle=document.querySelector('.nav button'),menu=document.querySelector('#menu');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open)});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 
 const projects=[
 {chartKey:'confinamiento',category:'proteccion',tag:'Protección territorial',period:'2022–2025',title:'Confinamiento en el sur de Bolívar',description:'Analiza cómo la presencia de actores armados, las amenazas y los bloqueos afectan la movilidad, la economía y el acceso a derechos.',stat:'23.513',statLabel:'personas confinadas en 2025',finding:'El estudio reporta un crecimiento de 1.713 personas en 2023 a 23.513 en 2025, con afectación concentrada en municipios del sur.',bars:[['2023',7,'1.713'],['2024',18,'4.305'],['2025',100,'23.513']]},
 {chartKey:'reclutamiento',category:'proteccion',tag:'Protección territorial',period:'2022–2025',title:'Riesgo de reclutamiento forzado',description:'Caracteriza la vulnerabilidad de niños, niñas y adolescentes frente al reclutamiento en comunidades rurales del sur de Bolívar.',stat:'39',statLabel:'casos acumulados en cuatro municipios',finding:'Santa Rosa del Sur concentró 18 casos; San Pablo 10, Morales 9 y Cantagallo 2 durante el periodo analizado.',bars:[['2022',77,'10'],['2023',23,'3'],['2024',100,'13'],['2025',100,'13']]},
-{chartKey:'violencia',category:'violencias',tag:'Violencias',period:'2024',title:'Violencia intrafamiliar en Bolívar',description:'Integra registros institucionales para identificar patrones territoriales, población afectada y barreras de atención.',stat:'7.107',statLabel:'llamadas registradas por CAD 123',finding:'Las fuentes captan momentos distintos de la ruta institucional; no representan cifras equivalentes ni deben sumarse.',bars:[['CAD 123',100,'7.107'],['SIVIGILA',58,'4.095'],['SIEDCO',57,'4.039']]},
-{chartKey:'suicidio',category:'violencias',tag:'Salud pública',period:'2025',title:'Comportamiento del suicidio en las ZODES',description:'Examina edades, sexo, municipios y tendencias del suicidio para fortalecer acciones territoriales de prevención.',stat:'34',statLabel:'suicidios reportados en 2025',finding:'El 76,47% correspondió a hombres. Los grupos de 15–17 y 60–64 años mostraron frecuencias relevantes.',bars:[['Hombres',76.47,'76,47%'],['Mujeres',23.53,'23,53%'],['Casos 2025',34,'34']]},
-{category:'violencias',tag:'Seguridad ciudadana',period:'2025',title:'Fenómeno del homicidio en Bolívar',description:'Describe la evolución, distribución municipal y concentración territorial de los homicidios registrados durante 2025.',stat:'368',statLabel:'homicidios registrados',finding:'La cifra aumentó 1,4% frente a 2024. Cinco municipios concentraron 115 casos, equivalentes al 31,6% del total.',bars:[['2024',99,'364'],['2025',100,'368'],['5 municipios',31.6,'31,6%']]},
-{chartKey:'transito',category:'violencias',tag:'Seguridad vial',period:'2025',title:'Mortalidad por accidentes de tránsito',description:'Caracteriza la mortalidad vial según sexo, edad, municipio y tipo de usuario de la vía en el departamento.',stat:'314',statLabel:'muertes por eventos de transporte',finding:'Representaron el 23,6% de 1.331 muertes por causas externas; el 86% de las víctimas fueron hombres.',bars:[['Hombres',86,'86%'],['Mujeres',14,'14%'],['Causas externas',23.6,'23,6%']]},
+{chartKey:'violencia',category:'violencias',tag:'Violencias',period:'2024–2025',title:'Violencia intrafamiliar en Bolívar',description:'Consulta el detalle municipal de los registros médico-legales de 2025.',stat:formatCount(sumCases(territorial.violence.municipalities,2)),statLabel:'registros médico-legales en 2025',finding:'Fuente: Instituto Nacional de Medicina Legal y Ciencias Forenses.',bars:[]},
+{chartKey:'suicidio',category:'violencias',tag:'Salud pública',period:'2024–2025',title:territorial.mortality.suicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.suicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.suicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
+{chartKey:'homicidio',category:'violencias',tag:'Seguridad ciudadana',period:'2024–2025',title:territorial.mortality.homicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.homicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.homicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
+{chartKey:'transito',category:'violencias',tag:'Seguridad vial',period:'2024–2025',title:territorial.mortality.transito.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.transito.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.transito.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
 {category:'justicia',tag:'Justicia propia',period:'Análisis cualitativo',title:'Justicia propia étnica en San Basilio de Palenque',description:'Estudia el pluralismo jurídico y la relación entre prácticas comunitarias, identidad territorial y justicia ordinaria.',stat:'7',statLabel:'categorías de análisis',finding:'La justicia propia se sostiene en territorio, autonomía, memoria, oralidad y reparación, y requiere articulación institucional sin subordinación.',bars:[['Pluralismo',100,'Clave'],['Territorio',92,'Clave'],['Autonomía',88,'Clave']]},
 {chartKey:'slj',category:'justicia',tag:'Acceso a justicia',period:'2026',title:'Sistemas Locales de Justicia en Bolívar',description:'Evalúa cobertura, funcionamiento, barreras y conflictos que limitan el acceso territorial a la justicia.',stat:'7 de 46',statLabel:'municipios con SLJ formalizado',finding:'La cobertura formal alcanza aproximadamente 15% de los municipios y persisten brechas de operatividad, articulación y sostenibilidad.',bars:[['Formalizados',15.2,'7'],['Sin formalizar',84.8,'39'],['Meta proyectada',80.4,'80,4%']]},
 {chartKey:'libertad',category:'derechos',tag:'Derechos humanos',period:'2024–2025',title:'Libertad religiosa en el sur de Bolívar',description:'Documenta riesgos, amenazas y barreras para el ejercicio de la libertad religiosa en zonas priorizadas.',stat:'8 de 12',statLabel:'identificaron a los GAO como amenaza',finding:'La muestra focalizada evidencia extorsión, restricciones a la movilidad y desconfianza institucional que favorece el subregistro.',bars:[['Muestra',100,'12'],['Señalan GAO',66.7,'8'],['Municipios',41.7,'5']]},
@@ -19,20 +73,60 @@ const projects=[
 const researchData={
   confinamiento:{kicker:'Protección territorial',title:'Evolución del confinamiento',period:'Sur de Bolívar · 2023–2025',total:'23.513 personas en 2025',source:'OCHA, UARIV y registros territoriales',scope:'Municipios del sur de Bolívar en ZODES Magdalena Medio, Loba y Mojana.',insight:'La población confinada pasó de 1.713 personas en 2023 a 23.513 en 2025. La ausencia de reportes locales no equivale a ausencia del fenómeno.',items:[['2023',1713,'1.713 personas'],['2024',4305,'4.305 personas'],['2025',23513,'23.513 personas']]},
   reclutamiento:{kicker:'Niñez y conflicto armado',title:'Casos anuales de reclutamiento forzado',period:'Sur de Bolívar · 2022–2025',total:'39 registros acumulados',source:'RUV, Defensoría del Pueblo, OCHA y alertas tempranas',scope:'Santa Rosa del Sur, San Pablo, Morales y Cantagallo.',insight:'Tras la reducción observada en 2023, los registros subieron a 13 casos anuales en 2024 y 2025. Santa Rosa del Sur acumuló 18 casos.',items:[['2022',10,'10 casos'],['2023',3,'3 casos'],['2024',13,'13 casos'],['2025',13,'13 casos']]},
-  violencia:{kicker:'Violencia intrafamiliar',title:'Registros según fuente institucional',period:'Departamento de Bolívar · 2024',total:'Seis fuentes complementarias',source:'CAD 123, SIVIGILA, SIEDCO, MOMEP, INMLCF y Secretaría de la Mujer',scope:'Cada fuente representa un momento distinto de denuncia, atención, protección o valoración.',insight:'Las cifras no deben sumarse: muestran diferentes puertas de entrada institucional. CAD 123 registró 7.107 llamadas y Medicina Legal 488 valoraciones.',items:[['CAD 123',7107,'7.107 llamadas'],['SIVIGILA',4095,'4.095 eventos'],['SIEDCO',4039,'4.039 delitos'],['MOMEP',1511,'1.511 medidas'],['Medicina Legal',488,'488 valoraciones'],['Atención especializada',102,'102 atenciones']]},
-  suicidio:{kicker:'Salud pública',title:'Casos de suicidio por ZODES',period:'Departamento de Bolívar · 2025',total:'34 casos reportados',source:'Instituto Nacional de Medicina Legal y Ciencias Forenses',scope:'Distribución territorial de los fallecimientos registrados durante 2025.',insight:'Magdalena Medio registró la mayor carga con 9 casos, seguido por Montes de María con 7. El 76,47% de los fallecimientos correspondió a hombres.',items:[['Magdalena Medio',9,'9 casos'],['Montes de María',7,'7 casos'],['Dique',5,'5 casos'],['Norte',4,'4 casos'],['Mojana',4,'4 casos'],['Mompox',3,'3 casos'],['Loba',2,'2 casos']]},
-  transito:{kicker:'Seguridad vial',title:'Muertes por causas externas',period:'Departamento de Bolívar · 2025',total:'1.331 muertes analizadas',source:'INMLCF y Agencia Nacional de Seguridad Vial',scope:'Distribución de las muertes por causas externas reportadas en el departamento.',insight:'Los eventos de transporte fueron la segunda causa de muerte externa, con 314 casos y una participación del 23,6%.',items:[['Homicidios',797,'797 fallecimientos'],['Eventos de transporte',314,'314 fallecimientos'],['Accidentales',144,'144 fallecimientos'],['Suicidios',76,'76 fallecimientos']]},
   desplazamiento:{kicker:'Crisis humanitaria',title:'Eventos de desplazamiento y confinamiento',period:'Colombia · comparación 2022–2023',total:'369 eventos en 2023',source:'Defensoría del Pueblo y fuentes compiladas por la investigación',scope:'Eventos nacionales usados como contexto para interpretar las dinámicas del sur de Bolívar.',insight:'En 2023 los eventos de desplazamiento masivo aumentaron 7% y los eventos de confinamiento 63% frente a 2022.',items:[['Desplazamiento 2022',144,'144 eventos'],['Confinamiento 2022',132,'132 eventos'],['Desplazamiento 2023',154,'154 eventos'],['Confinamiento 2023',215,'215 eventos']]},
   slj:{kicker:'Acceso a la justicia',title:'Formalización de Sistemas Locales de Justicia',period:'Departamento de Bolívar · corte 2026',total:'7 de 46 municipios',source:'Decretos municipales y Decreto Departamental 1153 de 2025',scope:'Formalización administrativa; no implica por sí sola funcionamiento efectivo.',insight:'Siete municipios han formalizado su SLJ. La investigación identifica una brecha entre la creación normativa y la operatividad territorial.',items:[['Formalizados',7,'7 municipios'],['Sin formalizar',39,'39 municipios']]},
   libertad:{kicker:'Derechos humanos',title:'Amenazas a liderazgos religiosos',period:'Sur de Bolívar · 2024–2025',total:'Muestra focalizada n=12',source:'Cuestionario estructurado a liderazgos eclesiales',scope:'Magangué, Montecristo, Tiquisio, Achí y San Jacinto del Cauca.',insight:'Ocho de doce participantes identificaron a Grupos Armados Organizados como principal fuente de amenaza. El estudio advierte subregistro por temor a represalias.',items:[['Participantes',12,'12 líderes'],['Señalan a GAO',8,'8 líderes'],['Municipios cubiertos',5,'5 municipios']]}
 };
 
+const researchYear = document.querySelector('#research-year');
+const researchYearField = document.querySelector('#research-year-field');
+
+function getTerritorialResearch(key) {
+  const mortality = territorial.mortality[key];
+  if (mortality) {
+    const year = Number(researchYear.value);
+    const column = year === 2024 ? 1 : 2;
+    const subtotal = sumCases(mortality.municipalities, column);
+    return {
+      kicker: 'Muertes por causas externas',
+      title: mortality.label,
+      period: `Departamento de Bolívar · ${year}`,
+      total: `${formatCount(mortality.totals[column - 1])} fallecimientos en el total departamental`,
+      source: 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL.',
+      scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
+      insight: `El detalle municipal suma ${formatCount(subtotal)} fallecimientos. ${subtotal === mortality.totals[column - 1] ? 'Coincide con el total departamental.' : 'La tabla departamental y el detalle municipal informan totales diferentes.'}`,
+      items: rankCases(mortality.municipalities, column).map(row => [row[0], row[column], formatCount(row[column])])
+    };
+  }
+  if (key === 'violencia' || key === 'pareja') {
+    const { municipalities, year, source, previous } = territorial.violence;
+    const column = key === 'pareja' ? 1 : 2;
+    const previousCount = previous[key === 'pareja' ? 'pareja' : 'intrafamiliar'];
+    return {
+      kicker: 'Registros médico-legales',
+      title: key === 'pareja' ? 'Violencia de pareja' : 'Violencia intrafamiliar',
+      period: `Departamento de Bolívar · ${year}`,
+      total: `${formatCount(sumCases(municipalities, column))} registros en ${year}`,
+      source,
+      scope: 'Municipio o distrito donde ocurrió el hecho, según la tabla entregada.',
+      insight: `En ${year - 1} se registraron ${formatCount(previousCount)} casos. Los ceros del detalle corresponden a ausencia de registros para ese fenómeno en la fuente.`,
+      items: rankCases(municipalities, column).map(row => [row[0], row[column], formatCount(row[column])])
+    };
+  }
+  return researchData[key];
+}
+researchYear.addEventListener('change', () => renderDataset(dataSelect.value));
+
 const projectGrid=document.querySelector('#project-grid'),dataSelect=document.querySelector('#dataset-select'),interactiveBars=document.querySelector('#interactive-bars'),dataPeriod=document.querySelector('#data-period'),dataTotal=document.querySelector('#data-total'),dataKicker=document.querySelector('#data-kicker'),dataTitle=document.querySelector('#data-title'),dataInsight=document.querySelector('#data-insight'),dataFocus=document.querySelector('#data-focus'),dataSource=document.querySelector('#data-source'),dataScope=document.querySelector('#data-scope');
 function renderDataset(key){
-  const dataset=researchData[key],maximum=Math.max(...dataset.items.map(item=>item[1]));
+  const dataset = getTerritorialResearch(key);
+  const maximum = Math.max(1, ...dataset.items.map(item => item[1]));
+  researchYearField.hidden = !territorial.mortality[key];
+  interactiveBars.classList.toggle('territorial-bars', dataset.items.length > 10);
+  interactiveBars.scrollTop = 0;
   dataPeriod.textContent=dataset.period;dataTotal.textContent=dataset.total;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
   interactiveBars.setAttribute('aria-label',`${dataset.title}. ${dataset.total}`);
-  interactiveBars.innerHTML=dataset.items.map((item,index)=>`<button class="data-bar${index===0?' active':''}" type="button" style="--bar:${Math.max(3,item[1]/maximum*100)}%" data-label="${item[0]}" data-value="${item[2]}"><span>${item[0]}</span><i class="data-bar-track"><i class="data-bar-fill"></i></i><b>${item[2]}</b></button>`).join('');
+  interactiveBars.innerHTML=dataset.items.map((item,index)=>`<button class="data-bar${index===0?' active':''}" type="button" style="--bar:${item[1]/maximum*100}%" data-label="${item[0]}" data-value="${item[2]}"><span>${item[0]}</span><i class="data-bar-track"><i class="data-bar-fill"></i></i><b>${item[2]}</b></button>`).join('');
   const focusBar=bar=>{interactiveBars.querySelectorAll('.data-bar').forEach(item=>item.classList.remove('active'));bar.classList.add('active');dataFocus.innerHTML=`<strong>${bar.dataset.value}</strong>${bar.dataset.label}`};
   interactiveBars.querySelectorAll('.data-bar').forEach(bar=>{bar.addEventListener('pointerenter',()=>focusBar(bar));bar.addEventListener('focus',()=>focusBar(bar));bar.addEventListener('click',()=>focusBar(bar))});
   focusBar(interactiveBars.querySelector('.data-bar'));
@@ -48,8 +142,8 @@ document.querySelectorAll('.research-toolbar button').forEach(button=>button.add
 
 const mapViews={
   zodes:{src:'/maps/zodes-bolivar.html',kicker:'Organización territorial',title:'Zonas de Desarrollo Económico y Social',description:'Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.',frameTitle:'Mapa interactivo de las ZODES de Bolívar'},
-  violencia:{src:'/maps/violencia-zodes.html',kicker:'Análisis por subregión',title:'Violencia intrafamiliar acumulada por ZODES',description:'Compara la acumulación de registros entre ZODES mediante una escala secuencial verde de menor a mayor concentración.',frameTitle:'Mapa interactivo de violencia intrafamiliar por ZODES'},
-  calor:{src:'/maps/calor-violencia.html',kicker:'Concentración municipal',title:'Mapa de calor de violencia intrafamiliar',description:'Identifica los municipios con mayor concentración relativa de casos y explora el detalle territorial con el cursor.',frameTitle:'Mapa de calor interactivo de violencia intrafamiliar por municipio'}
+  intrafamiliar: {src:'/maps/violencia-municipal.html?fenomeno=intrafamiliar', kicker:'Registros médico-legales · 2025', title:'Violencia intrafamiliar', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia intrafamiliar en Bolívar'},
+  pareja: {src:'/maps/violencia-municipal.html?fenomeno=pareja', kicker:'Registros médico-legales · 2025', title:'Violencia de pareja', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia de pareja en Bolívar'}
 };
 const mapFrame=document.querySelector('#interactive-map'),mapTitle=document.querySelector('#map-title'),mapDescription=document.querySelector('#map-description'),mapKicker=document.querySelector('#map-kicker');
 document.querySelectorAll('.map-tabs button').forEach(button=>button.addEventListener('click',()=>{const view=mapViews[button.dataset.map];document.querySelectorAll('.map-tabs button').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-selected','false')});button.classList.add('active');button.setAttribute('aria-selected','true');mapKicker.textContent=view.kicker;mapTitle.textContent=view.title;mapDescription.textContent=view.description;mapFrame.title=view.frameTitle;mapFrame.src=view.src}));
