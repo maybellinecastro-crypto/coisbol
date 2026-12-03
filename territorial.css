@@ -15,16 +15,22 @@
   margin-top: 28px;
 }
 
+.monitoring-filter > div {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 340px;
+  max-width: 520px;
+}
+
 .monitoring-filter label {
-  max-width: 45%;
   font-weight: 700;
 }
 
 .monitoring-filter select {
   appearance: auto;
-  flex: 1 1 0;
   min-width: 0;
-  max-width: 650px;
   padding-inline: 12px;
   font-size: 1rem;
 }
@@ -119,6 +125,47 @@
 .monitoring-ranking .chart-value { grid-column: 3; text-align: right; }
 .monitoring-ranking li:first-child { --chart-fill: var(--lime); }
 
+.monitoring-monthly { margin-top: 24px; }
+.monitoring-monthly h4 { margin: 0; }
+.monitoring-peak {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--lime);
+  border-radius: 0 8px 8px 0;
+  background: #fff;
+  line-height: 1.5;
+}
+.monitoring-months {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.monitoring-month-bar {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--forest);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.monitoring-month-bar.is-peak { --chart-fill: var(--lime); }
+.monitoring-month-bar:hover,
+.monitoring-month-bar[aria-pressed="true"] {
+  border-color: #477a63;
+  background: #fff;
+}
+.monitoring-month-bar:focus-visible { outline: 2px solid var(--forest2); }
+
 .monitoring-source {
   margin-top: 22px;
   padding-top: 14px;
@@ -171,9 +218,11 @@
 
 @media (max-width: 720px) {
   .monitoring-columns { grid-template-columns: 1fr; }
+  .monitoring-months { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 420px) {
+  .monitoring-filter > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .monitoring-ranking li { grid-template-columns: minmax(0, 1fr) auto; }
   .monitoring-ranking .chart-track { grid-area: 2 / 1 / 3 / -1; height: 10px; }
   .monitoring-ranking .chart-value { grid-column: 2; }

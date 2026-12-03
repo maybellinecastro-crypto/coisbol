@@ -7,7 +7,8 @@ const chartBar = percent => `<span class="chart-track" aria-hidden="true" style=
 
 const mortalitySource = 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL.';
 const phenomenonSelect = document.querySelector('#phenomenon');
-const monitoringResult = document.querySelector('#monitoring-result');
+const monitoringMonth = document.querySelector('#monitoring-month');
+const monitoringDetail = document.querySelector('#monitoring-detail');
 const monitoringData = {
   homicidios: {
     ...territorial.observatory,
@@ -16,36 +17,64 @@ const monitoringData = {
   }
 };
 
-function renderMonitoring() {
-  const { label, period, cutoff, municipalities, source } = monitoringData[phenomenonSelect.value];
-  const top = rankCases(municipalities, 1).slice(0, 5);
-  const maximum = top[0]?.[1] || 1;
+function setupMonitoring() {
+  const { months, cutoff, municipalities, source } = monitoringData[phenomenonSelect.value];
+  monitoringMonth.options.length = 1;
+  const monthlyTotals = months.map((month, index) => {
+    const column = index + 2;
+    monitoringMonth.add(new Option(month, column));
+    return { month, column, count: sumCases(municipalities, column) };
+  });
+  const peak = monthlyTotals.reduce((highest, entry) => entry.count > highest.count ? entry : highest);
+  const lowest = monthlyTotals.reduce((lowest, entry) => entry.count < lowest.count ? entry : lowest);
+  const share = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 });
+  document.querySelector('#monitoring-peak').innerHTML = `<strong>${peak.month} registró la cifra más alta del período.</strong> Hubo ${formatCount(peak.count)} homicidios, el ${share.format(peak.count / sumCases(municipalities, 1))} del total acumulado. ${lowest.month} tuvo la cifra más baja, con ${formatCount(lowest.count)} registros.`;
+  document.querySelector('#monitoring-months').innerHTML = monthlyTotals.map(({ month, column, count }) => `
+    <li><button class="monitoring-month-bar${column === peak.column ? ' is-peak' : ''}" type="button" data-month-column="${column}" aria-pressed="false">
+      <span>${month}</span>${chartBar(100 * count / (peak.count || 1))}<strong class="chart-value">${formatCount(count)}</strong>
+    </button></li>`).join('');
+  document.querySelectorAll('.monitoring-month-bar').forEach(button => button.addEventListener('click', () => {
+    monitoringMonth.value = button.dataset.monthColumn;
+    renderMonitoring();
+  }));
   document.querySelector('#monitored-municipalities').textContent = formatCount(municipalities.length);
-  monitoringResult.innerHTML = `
+  document.querySelector('#monitoring-source').innerHTML = `
+    <p>Fuente: ${source}</p>
+    <p>Fecha de corte: ${cutoff}.</p>`;
+  renderMonitoring();
+}
+
+function renderMonitoring() {
+  const { label, period, year, months, municipalities } = monitoringData[phenomenonSelect.value];
+  const column = Number(monitoringMonth.value);
+  const selectedPeriod = column === 1 ? period : `${months[column - 2]} de ${year}`;
+  const top = rankCases(municipalities, column).filter(row => row[column] > 0).slice(0, 5);
+  const maximum = top[0]?.[column] || 1;
+  document.querySelectorAll('.monitoring-month-bar').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.monthColumn === monitoringMonth.value));
+  });
+  monitoringDetail.innerHTML = `
     <div class="monitoring-columns">
       <div class="monitoring-summary">
         <h4>${label}</h4>
-        <p>${period}</p>
-        <strong class="monitoring-total">${formatCount(sumCases(municipalities, 1))}</strong>
-        <p>Registros acumulados en Bolívar</p>
+        <p>${selectedPeriod}</p>
+        <strong class="monitoring-total">${formatCount(sumCases(municipalities, column))}</strong>
+        <p>${column === 1 ? 'Registros acumulados en Bolívar' : 'Registros del mes en Bolívar'}</p>
       </div>
       <div class="monitoring-chart">
         <h4>Municipios con mayor número de registros</h4>
         <ol class="monitoring-ranking">
-          ${top.map(([municipality, count]) => `<li><span>${municipality}</span><strong class="chart-value">${formatCount(count)}</strong>
-            ${chartBar(100 * count / maximum)}</li>`).join('')}
+          ${top.map(row => `<li><span>${row[0]}</span><strong class="chart-value">${formatCount(row[column])}</strong>
+            ${chartBar(100 * row[column] / maximum)}</li>`).join('')}
         </ol>
       </div>
-    </div>
-    <div class="monitoring-source">
-      <p>Fuente: ${source}</p>
-      <p>Fecha de corte: ${cutoff}.</p>
     </div>`;
 }
 
-phenomenonSelect.addEventListener('change', renderMonitoring);
+phenomenonSelect.addEventListener('change', setupMonitoring);
+monitoringMonth.addEventListener('change', renderMonitoring);
 document.querySelector('#published-phenomena').textContent = formatCount(phenomenonSelect.options.length);
-renderMonitoring();
+setupMonitoring();
 const toggle=document.querySelector('.nav button'),menu=document.querySelector('#menu');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open)});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 
 const projects=[

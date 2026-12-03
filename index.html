@@ -105,7 +105,7 @@
     <dl>
       <div>
         <dt>Municipios con seguimiento</dt>
-        <dd><strong id="monitored-municipalities"></strong><span>Municipios con registros en el período.</span></dd>
+        <dd><strong id="monitored-municipalities"></strong><span>Municipios con registros en el período acumulado.</span></dd>
       </div>
       <div>
         <dt>Fenómenos monitoreados</dt>
@@ -121,12 +121,28 @@
       </div>
     </dl>
     <div class="monitoring-filter">
-      <label for="phenomenon">Fenómeno de seguimiento</label>
-      <select id="phenomenon">
-        <option value="homicidios">Homicidios</option>
-      </select>
+      <div>
+        <label for="phenomenon">Fenómeno de seguimiento</label>
+        <select id="phenomenon">
+          <option value="homicidios">Homicidios</option>
+        </select>
+      </div>
+      <div>
+        <label for="monitoring-month">Mes de consulta</label>
+        <select id="monitoring-month">
+          <option value="1">Período acumulado</option>
+        </select>
+      </div>
     </div>
-    <article id="monitoring-result" aria-live="polite"></article>
+    <article id="monitoring-result">
+      <div id="monitoring-detail" aria-live="polite"></div>
+      <section class="monitoring-monthly monitoring-chart" aria-labelledby="monitoring-monthly-title">
+        <h4 id="monitoring-monthly-title">Homicidios por mes</h4>
+        <p class="monitoring-peak" id="monitoring-peak"></p>
+        <ol class="monitoring-months" id="monitoring-months"></ol>
+      </section>
+      <div class="monitoring-source" id="monitoring-source"></div>
+    </article>
     <p class="monitoring-note">La información presentada corresponde a registros reportados por fuentes institucionales y tiene carácter preliminar cuando así lo establece la entidad de origen. Las cifras pueden estar sujetas a actualización, depuración y procesos posteriores de consolidación. COISBOL realiza su seguimiento y análisis con fines de observación territorial; su publicación no equivale a una validación definitiva de los registros.</p>
   </section>
 </section>
