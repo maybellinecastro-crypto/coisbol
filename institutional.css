@@ -119,8 +119,8 @@ body { background: var(--forest); }
 
 .monitoring-overview { margin-top: 28px; }
 .monitoring-overview dl {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 12px;
   margin: 12px 0 0;
 }
@@ -129,10 +129,18 @@ body { background: var(--forest); }
   padding: 15px;
   border: 1px solid var(--line);
   border-radius: 14px;
+  background: var(--paper);
 }
 
 .monitoring-overview dt { font-weight: 600; font-size: .9rem; }
 .monitoring-overview dd { margin: 7px 0 0; color: var(--muted); font-size: .9rem; }
+.monitoring-overview dd strong {
+  display: block;
+  color: var(--forest);
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  line-height: 1.2;
+}
+.monitoring-overview dd span { display: block; margin-top: 4px; line-height: 1.4; }
 
 .research-products {
   margin: 28px 0;

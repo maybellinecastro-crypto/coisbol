@@ -5,143 +5,47 @@ const sumCases = (rows, column) => rows.reduce((sum, row) => sum + row[column], 
 const rankCases = (rows, column) => [...rows].sort((a, b) => b[column] - a[column]);
 const chartBar = percent => `<span class="chart-track" aria-hidden="true" style="--chart-value:${percent}%"></span>`;
 
-const mortalityView = document.querySelector('#mortality-view');
-const mortalityRows = document.querySelector('#mortality-rows');
-const mortalityCaption = document.querySelector('#mortality-caption');
-const mortalityFinding = document.querySelector('#mortality-finding');
-const percentFormat = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 });
-const changeFormat = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
-const signedCountFormat = new Intl.NumberFormat('es-CO', { signDisplay: 'exceptZero' });
-const mortalityCauses = ['homicidio', 'transito', 'accidental', 'suicidio'].map(key => territorial.mortality[key]);
-const causeRows = mortalityCauses.map(({ label, totals }) => [label, ...totals]);
-const total2024 = sumCases(causeRows, 1);
-const total2025 = sumCases(causeRows, 2);
-const [homicides, trafficDeaths] = mortalityCauses;
-const sexRows = [['Hombres', 'men'], ['Mujeres', 'women']].map(([label, key]) => [
-  label,
-  ...[0, 1].map(year => mortalityCauses.reduce((sum, cause) => sum + cause.sex[key][year], 0))
-]);
-const zodesRows = rankCases(territorial.mortalityByZodes, 2);
-const [leadingZodes] = zodesRows;
-const increase = row => row[2] - row[1];
-const [largestIncrease, nextIncrease] = [...zodesRows].sort((first, second) => increase(second) - increase(first));
-const mortalityViews = {
-  cause: {
-    caption: 'Fallecimientos por causa',
-    rows: causeRows,
-    finding: `En 2025, los homicidios representaron el ${percentFormat.format(homicides.totals[1] / total2025)} de las muertes por causas externas. Aumentaron en ${formatCount(homicides.totals[1] - homicides.totals[0])}, mientras que las muertes por accidentes de tránsito bajaron en ${formatCount(trafficDeaths.totals[0] - trafficDeaths.totals[1])}, la mayor reducción entre las cuatro causas.`
-  },
-  zodes: {
-    caption: 'Fallecimientos por ZODES',
-    rows: zodesRows,
-    finding: `En 2025, la ZODES ${leadingZodes[0]} concentró el ${percentFormat.format(leadingZodes[2] / total2025)} de los fallecimientos. ${largestIncrease[0]} y ${nextIncrease[0]} registraron los mayores aumentos en número de fallecimientos, con ${formatCount(increase(largestIncrease))} y ${formatCount(increase(nextIncrease))} casos más que en 2024, respectivamente.`
-  },
-  sex: {
-    caption: 'Fallecimientos por sexo registrado',
-    rows: sexRows,
-    finding: `Los hombres representaron el ${percentFormat.format(sexRows[0][2] / total2025)} de los fallecimientos en 2025. Las muertes registradas entre las mujeres pasaron de ${formatCount(sexRows[1][1])} a ${formatCount(sexRows[1][2])}.`
+const mortalitySource = 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL.';
+const phenomenonSelect = document.querySelector('#phenomenon');
+const monitoringResult = document.querySelector('#monitoring-result');
+const monitoringData = {
+  homicidios: {
+    ...territorial.observatory,
+    label: 'Homicidios intencionales',
+    source: 'Policía Nacional de Colombia – Dirección de Investigación Criminal e INTERPOL (DIJIN), Sistema de Información Estadístico, Delincuencial, Contravencional y Operativo (SIEDCO).'
   }
 };
 
-function renderMortalityAnalysis() {
-  const { caption, rows, finding } = mortalityViews[mortalityView.value];
-  const maximum = Math.max(...rows.flatMap(([, previous, current]) => [previous, current]));
-  mortalityCaption.textContent = caption;
-  mortalityRows.innerHTML = rows.map(([label, previous, current]) => {
-    const cells = [previous, current].map(value => `
-      <td><span class="chart-value">${formatCount(value)}</span>${chartBar(100 * value / maximum)}</td>
-    `).join('');
-    return `<tr><th scope="row">${label}</th>${cells}<td>${signedCountFormat.format(current - previous)} <small>(${changeFormat.format((current - previous) / previous)})</small></td></tr>`;
-  }).join('');
-  mortalityFinding.textContent = finding;
-}
-
-document.querySelector('#mortality-total').textContent = formatCount(total2025);
-document.querySelector('#mortality-summary').textContent =
-  `En 2024 se registraron ${formatCount(total2024)} fallecimientos. La variación en 2025 fue del ${changeFormat.format((total2025 - total2024) / total2024)}.`;
-mortalityView.addEventListener('change', renderMortalityAnalysis);
-renderMortalityAnalysis();
-
-const phenomenonSelect = document.querySelector('#phenomenon');
-const monitoringYear = document.querySelector('#monitoring-year');
-const monitoringYearField = document.querySelector('.monitoring-year-field');
-const monitoringMunicipal = document.querySelector('#monitoring-municipal');
-const monitoringMortality = document.querySelector('#muertes-causas-externas');
-const mortalitySource = 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL.';
-const monitoringData = {
-  homicidios: {
-    label: 'Homicidios intencionales',
-    ...territorial.observatory,
-    column: 1
-  },
-  intrafamiliar: {
-    label: 'Violencia intrafamiliar',
-    period: String(territorial.violence.year),
-    municipalities: territorial.violence.municipalities,
-    column: 2,
-    source: territorial.violence.source
-  },
-  'causas-externas': { panel: monitoringMortality },
-  suicidios: territorial.mortality.suicidio,
-  transito: territorial.mortality.transito,
-  accidental: territorial.mortality.accidental
-};
-
 function renderMonitoring() {
-  const dataset = monitoringData[phenomenonSelect.value] ?? monitoringData.homicidios;
-  monitoringMortality.hidden = dataset.panel !== monitoringMortality;
-  monitoringMunicipal.hidden = !monitoringMortality.hidden;
-  monitoringYearField.hidden = !dataset.totals;
-  if (dataset.panel) return;
-  const { label, cutoff, municipalities, totals, source = mortalitySource } = dataset;
-  const period = totals ? monitoringYear.value : dataset.period;
-  const column = totals ? Number(monitoringYear.value) - 2023 : dataset.column;
-  const municipalSubtotal = sumCases(municipalities, column);
-  const total = totals?.[column - 1] ?? municipalSubtotal;
-  const top = rankCases(municipalities, column).slice(0, 5);
-  const maximum = top[0]?.[column] || 1;
-  monitoringMunicipal.innerHTML = `
+  const { label, period, cutoff, municipalities, source } = monitoringData[phenomenonSelect.value];
+  const top = rankCases(municipalities, 1).slice(0, 5);
+  const maximum = top[0]?.[1] || 1;
+  document.querySelector('#monitored-municipalities').textContent = formatCount(municipalities.length);
+  monitoringResult.innerHTML = `
     <div class="monitoring-columns">
       <div class="monitoring-summary">
-        <h3>${label}</h3>
+        <h4>${label}</h4>
         <p>${period}</p>
-        <strong class="monitoring-total">${formatCount(total)}</strong>
-        <p>${totals ? 'Fallecimientos en Bolívar' : 'Registros acumulados en Bolívar'}</p>
+        <strong class="monitoring-total">${formatCount(sumCases(municipalities, 1))}</strong>
+        <p>Registros acumulados en Bolívar</p>
       </div>
       <div class="monitoring-chart">
         <h4>Municipios con mayor número de registros</h4>
         <ol class="monitoring-ranking">
-          ${top.map(row => `<li><span>${row[0]}</span><strong class="chart-value">${formatCount(row[column])}</strong>
-            ${chartBar(100 * row[column] / maximum)}</li>`).join('')}
+          ${top.map(([municipality, count]) => `<li><span>${municipality}</span><strong class="chart-value">${formatCount(count)}</strong>
+            ${chartBar(100 * count / maximum)}</li>`).join('')}
         </ol>
       </div>
     </div>
     <div class="monitoring-source">
       <p>Fuente: ${source}</p>
-      ${cutoff ? `<p>Fecha de corte: ${cutoff}.</p>` : ''}
-      ${total !== municipalSubtotal ? `<p>El detalle municipal suma ${formatCount(municipalSubtotal)} fallecimientos. La cifra principal corresponde al total departamental de la fuente.</p>` : ''}
+      <p>Fecha de corte: ${cutoff}.</p>
     </div>`;
 }
 
-monitoringYear.addEventListener('change', renderMonitoring);
-phenomenonSelect.addEventListener('change', () => {
-  if (location.hash === '#muertes-causas-externas' && phenomenonSelect.value !== 'causas-externas') {
-    history.replaceState(history.state, '', '#overview-title');
-  }
-  renderMonitoring();
-});
-
-function openMortalityFromLink() {
-  if (location.hash !== '#muertes-causas-externas') return;
-  phenomenonSelect.value = 'causas-externas';
-  renderMonitoring();
-  document.querySelector('#overview-title').scrollIntoView();
-}
-
-window.addEventListener('hashchange', openMortalityFromLink);
-document.querySelector('#published-phenomena').textContent = `${Object.keys(monitoringData).length} con datos disponibles`;
-if (location.hash === '#muertes-causas-externas') openMortalityFromLink();
-else renderMonitoring();
+phenomenonSelect.addEventListener('change', renderMonitoring);
+document.querySelector('#published-phenomena').textContent = formatCount(phenomenonSelect.options.length);
+renderMonitoring();
 const toggle=document.querySelector('.nav button'),menu=document.querySelector('#menu');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open)});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 
 const projects=[
