@@ -157,8 +157,15 @@ const mapViews={
     src: '/maps/violencia-municipal.html?fenomeno=homicidios',
     kicker: territorial.observatory.period,
     title: 'Homicidios intencionales',
-    description: 'Selecciona un municipio para consultar sus registros acumulados de homicidios intencionales.',
+    description: 'Consulta los registros acumulados de homicidios intencionales por municipio.',
     frameTitle: 'Mapa municipal de homicidios intencionales en Bolívar'
+  },
+  suicidios: {
+    src: '/maps/violencia-municipal.html?fenomeno=suicidios',
+    kicker: 'Bolívar · 2025',
+    title: 'Suicidios',
+    description: 'Consulta los registros de suicidio por municipio durante 2025.',
+    frameTitle: 'Mapa municipal de suicidios en Bolívar durante 2025'
   }
 };
 const mapFrame=document.querySelector('#interactive-map'),mapTitle=document.querySelector('#map-title'),mapDescription=document.querySelector('#map-description'),mapKicker=document.querySelector('#map-kicker');

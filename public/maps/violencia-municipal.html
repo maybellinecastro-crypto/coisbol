@@ -16,6 +16,8 @@
     .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px; }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .legend i { display: inline-block; width: .8rem; height: .8rem; border: 1px solid #52675a; }
+    .leaflet-tooltip.municipal-detail { max-width: min(220px, 65vw); white-space: normal; pointer-events: none; }
+    .municipal-detail dl { margin: 0; }
     dt { font-weight: 600; } dd { margin: 0 0 4px; }
   </style>
 </head>
@@ -28,6 +30,7 @@
   <div id="map" aria-label="Mapa interactivo de Bolívar"></div>
   <footer>
     <div class="legend" id="legend" aria-label="Rangos de registros"></div>
+    <div id="map-coverage"></div>
     <div id="map-source"></div>
   </footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
