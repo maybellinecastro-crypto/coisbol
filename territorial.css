@@ -245,6 +245,20 @@
   padding-right: .4rem;
 }
 
+@media (width > 1000px) {
+  .data-chart-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+  }
+  .data-chart-panel .interactive-bars { align-content: start; }
+  .data-chart-panel .territorial-bars {
+    /* The green panel sets the shared height, not the number of bars. */
+    contain: size;
+    max-height: none;
+  }
+}
+
 @media (max-width: 720px) {
   .monitoring-columns { grid-template-columns: 1fr; }
   .monitoring-months { grid-template-columns: 1fr; }
