@@ -119,6 +119,42 @@ const researchData={
 const researchYear = document.querySelector('#research-year');
 const researchYearField = document.querySelector('#research-year-field');
 
+const municipalShareFormat = new Intl.NumberFormat('es-CO', {
+  style: 'percent',
+  maximumFractionDigits: 1
+});
+
+function compareMunicipalYears(earlier, later) {
+  if (earlier === 0 && later === 0) return '';
+  if (earlier === later) {
+    const unit = later === 1 ? 'registro' : 'registros';
+    return `Se mantuvo en ${formatCount(later)} ${unit} en 2024 y 2025.`;
+  }
+  const verb = later > earlier ? 'aumentaron' : 'bajaron';
+  const variation = earlier > 0
+    ? ` (variación del ${municipalShareFormat.format(Math.abs(later - earlier) / earlier)})`
+    : '';
+  return `Los registros ${verb} de ${formatCount(earlier)} en 2024 a ${formatCount(later)} en 2025${variation}.`;
+}
+
+function municipalResearchItems(municipalities, column, year, compareYears = false) {
+  const ranked = rankCases(municipalities, column);
+  const subtotal = sumCases(municipalities, column);
+  return ranked.map(row => {
+    const count = row[column];
+    const comparison = compareYears ? compareMunicipalYears(row[1], row[2]) : '';
+    let context = `Sin registros en el detalle municipal de ${year}.`;
+    if (count > 0) {
+      const rank = ranked.findIndex(item => item[column] === count) + 1;
+      const tied = ranked[rank]?.[column] === count;
+      const position = tied ? 'compartió el puesto' : 'ocupó el puesto';
+      const share = municipalShareFormat.format(count / subtotal);
+      context = `En ${year}, ${position} ${rank} de ${ranked.length} y concentró el ${share} de los registros del detalle municipal.`;
+    }
+    return [row[0], count, formatCount(count), [comparison, context].filter(Boolean).join(' ')];
+  });
+}
+
 function getTerritorialResearch(key) {
   const mortality = territorial.mortality[key];
   if (mortality) {
@@ -133,7 +169,7 @@ function getTerritorialResearch(key) {
       source: mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
       insight: `El detalle municipal suma ${formatCount(subtotal)} fallecimientos. ${subtotal === mortality.totals[column - 1] ? 'Coincide con el total departamental.' : 'La tabla departamental y el detalle municipal informan totales diferentes.'}`,
-      items: rankCases(mortality.municipalities, column).map(row => [row[0], row[column], formatCount(row[column])])
+      items: municipalResearchItems(mortality.municipalities, column, year, true)
     };
   }
   if (key === 'violencia' || key === 'pareja') {
@@ -148,7 +184,7 @@ function getTerritorialResearch(key) {
       source,
       scope: 'Municipio o distrito donde ocurrió el hecho, según la tabla entregada.',
       insight: `En ${year - 1} se registraron ${formatCount(previousCount)} casos. Los ceros del detalle corresponden a ausencia de registros para ese fenómeno en la fuente.`,
-      items: rankCases(municipalities, column).map(row => [row[0], row[column], formatCount(row[column])])
+      items: municipalResearchItems(municipalities, column, year)
     };
   }
   return researchData[key];
@@ -164,10 +200,25 @@ function renderDataset(key){
   interactiveBars.scrollTop = 0;
   dataPeriod.textContent=dataset.period;dataTotal.textContent=dataset.total;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
   interactiveBars.setAttribute('aria-label',`${dataset.title}. ${dataset.total}`);
-  interactiveBars.innerHTML=dataset.items.map((item,index)=>`<button class="data-bar${index===0?' active':''}" type="button" data-label="${item[0]}" data-value="${item[2]}"><span>${item[0]}</span>${chartBar(item[1]/maximum*100)}<b class="chart-value">${item[2]}</b></button>`).join('');
-  const focusBar=bar=>{interactiveBars.querySelectorAll('.data-bar').forEach(item=>item.classList.remove('active'));bar.classList.add('active');dataFocus.innerHTML=`<strong>${bar.dataset.value}</strong>${bar.dataset.label}`};
-  interactiveBars.querySelectorAll('.data-bar').forEach(bar=>{bar.addEventListener('pointerenter',()=>focusBar(bar));bar.addEventListener('focus',()=>focusBar(bar));bar.addEventListener('click',()=>focusBar(bar))});
-  focusBar(interactiveBars.querySelector('.data-bar'));
+  interactiveBars.innerHTML = dataset.items.map(([label, count, value]) => `<button class="data-bar" type="button"><span>${label}</span>${chartBar(count / maximum * 100)}<b class="chart-value">${value}</b></button>`).join('');
+  const bars = [...interactiveBars.querySelectorAll('.data-bar')];
+  let activeIndex = -1;
+  const focusBar = index => {
+    if (activeIndex === index) return;
+    bars[activeIndex]?.classList.remove('active');
+    bars[index].classList.add('active');
+    activeIndex = index;
+    const [label, , value, analysis] = dataset.items[index];
+    const heading = document.createElement('strong');
+    heading.textContent = analysis ? label : value;
+    dataFocus.replaceChildren(heading, analysis ?? label);
+  };
+  bars.forEach((bar, index) => {
+    bar.addEventListener('pointerenter', () => focusBar(index));
+    bar.addEventListener('focus', () => focusBar(index));
+    bar.addEventListener('click', () => focusBar(index));
+  });
+  focusBar(0);
 }
 function renderProjects(filter){
   const visible = projects.filter(project => project.category === filter);
