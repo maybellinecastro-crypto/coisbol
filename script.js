@@ -190,7 +190,6 @@ function getTerritorialResearch(key) {
       kicker: 'Muertes por causas externas',
       title: mortality.label,
       period: `Departamento de Bolívar · ${year}`,
-      total: `${formatCount(mortality.totals[column - 1])} fallecimientos en el total departamental`,
       source: mortalitySource,
       scope: `Municipios incluidos en el detalle recibido: ${mortality.municipalities.length}.`,
       insight: `${formatCount(subtotal)} fallecimientos en el detalle municipal.`,
@@ -226,8 +225,10 @@ function renderDataset(key){
   researchYearField.hidden = !territorial.mortality[key];
   interactiveBars.classList.toggle('territorial-bars', dataset.items.length > 10);
   interactiveBars.scrollTop = 0;
-  dataPeriod.textContent=dataset.period;dataTotal.textContent=dataset.total;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
-  interactiveBars.setAttribute('aria-label',`${dataset.title}. ${dataset.total}`);
+  dataTotal.hidden = !dataset.total;
+  dataTotal.textContent = dataset.total ?? '';
+  dataPeriod.textContent=dataset.period;dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
+  interactiveBars.setAttribute('aria-label', dataset.total ? `${dataset.title}. ${dataset.total}` : dataset.title);
   dataDemographics.hidden = !dataset.demographics;
   dataDemographics.innerHTML = (dataset.demographics ?? []).map(({title, groups, total, showPercentages, highlighted, summary, source}) => `
     <div>
