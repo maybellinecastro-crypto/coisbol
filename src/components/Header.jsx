@@ -26,7 +26,7 @@ const Header = () => {
         <a href="#purpose" onClick={toggleMenu}>Propósito</a>
         <a href="#work-axes" onClick={toggleMenu}>Ejes de Trabajo</a>
         <a href="#research-lines" onClick={toggleMenu}>Líneas de Investigación</a>
-        <a href="#research-projects" onClick={toggleMenu}>Proyectos</a>
+        <a href="#research-projects" onClick={toggleMenu}>Investigaciones</a>
       </nav>
     </header>
   );

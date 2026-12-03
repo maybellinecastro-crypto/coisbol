@@ -31,7 +31,7 @@ const ResearchProjects = () => {
   return (
     <section id="research-projects" className={styles.researchProjects}>
       <FadeInSection>
-        <h2 className={styles.title}>Proyectos de Investigación 2025</h2>
+        <h2 className={styles.title}>Investigaciones de 2025</h2>
         <div className={styles.projectsGrid}>
           {projects.map((project, index) => (
             <div key={index} className={styles.projectCard}>
