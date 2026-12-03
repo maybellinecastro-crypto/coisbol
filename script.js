@@ -10,8 +10,7 @@ const monitoringData = {
   homicidios: {
     label: 'Homicidios intencionales',
     ...territorial.observatory,
-    column: 1,
-    source: 'Policía Nacional de Colombia – DIJIN, Sistema de Información Estadístico, Delincuencial, Contravencional y Operativo (SIEDCO).'
+    column: 1
   },
   intrafamiliar: {
     label: 'Violencia intrafamiliar',
@@ -153,7 +152,14 @@ researchFilters.forEach(button => button.addEventListener('click', () => {
 const mapViews={
   zodes:{src:'/maps/zodes-bolivar.html',kicker:'Organización territorial',title:'Zonas de Desarrollo Económico y Social',description:'Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.',frameTitle:'Mapa interactivo de las ZODES de Bolívar'},
   intrafamiliar: {src:'/maps/violencia-municipal.html?fenomeno=intrafamiliar', kicker:'Registros médico-legales · 2025', title:'Violencia intrafamiliar', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia intrafamiliar en Bolívar'},
-  pareja: {src:'/maps/violencia-municipal.html?fenomeno=pareja', kicker:'Registros médico-legales · 2025', title:'Violencia de pareja', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia de pareja en Bolívar'}
+  pareja: {src:'/maps/violencia-municipal.html?fenomeno=pareja', kicker:'Registros médico-legales · 2025', title:'Violencia de pareja', description:'Selecciona un municipio para consultar los casos registrados por Medicina Legal en 2025.', frameTitle:'Mapa municipal de violencia de pareja en Bolívar'},
+  homicidios: {
+    src: '/maps/violencia-municipal.html?fenomeno=homicidios',
+    kicker: territorial.observatory.period,
+    title: 'Homicidios intencionales',
+    description: 'Selecciona un municipio para consultar sus registros acumulados de homicidios intencionales.',
+    frameTitle: 'Mapa municipal de homicidios intencionales en Bolívar'
+  }
 };
 const mapFrame=document.querySelector('#interactive-map'),mapTitle=document.querySelector('#map-title'),mapDescription=document.querySelector('#map-description'),mapKicker=document.querySelector('#map-kicker');
 document.querySelectorAll('.map-tabs button').forEach(button=>button.addEventListener('click',()=>{const view=mapViews[button.dataset.map];document.querySelectorAll('.map-tabs button').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-selected','false')});button.classList.add('active');button.setAttribute('aria-selected','true');mapKicker.textContent=view.kicker;mapTitle.textContent=view.title;mapDescription.textContent=view.description;mapFrame.title=view.frameTitle;mapFrame.src=view.src}));

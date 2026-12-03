@@ -4,6 +4,7 @@ window.coisbolData = {
   observatory: {
     period: "Enero–octubre de 2026",
     cutoff: "31 de octubre de 2026",
+    source: "Policía Nacional de Colombia – DIJIN, Sistema de Información Estadístico, Delincuencial, Contravencional y Operativo (SIEDCO).",
     municipalities: [
     ["Cartagena",242],
     ["Magangué",29],
