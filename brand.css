@@ -1,11 +1,14 @@
 .brand {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   align-items: center;
+  gap: clamp(10px, 1.5vw, 20px);
+  width: clamp(350px, 32vw, 455px);
 }
 
 .brand img {
   display: block;
-  width: clamp(230px, 25vw, 360px);
+  width: 100%;
   height: auto;
 }
 
@@ -30,15 +33,28 @@
   height: auto;
 }
 
-.footer-brand > img {
+.footer-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  margin-bottom: 16px;
+}
+
+.footer-logos img {
   display: block;
-  width: min(410px, 100%);
+  width: min(340px, 100%);
   height: auto;
-  margin-bottom: 8px;
+}
+
+@media (max-width: 1180px) {
+  .brand {
+    width: min(405px, calc(100% - 76px));
+  }
 }
 
 @media (max-width: 540px) {
-  .brand img {
-    width: min(255px, calc(100vw - 132px));
+  .footer-logos img {
+    width: min(270px, 100%);
   }
 }

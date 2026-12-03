@@ -177,17 +177,16 @@ body { background: var(--forest); }
 .cooperation-contact p { color: #d4e0d9; line-height: 1.5; }
 .cooperation-contact a { overflow-wrap: anywhere; }
 
-.site-footer { height: auto; min-height: 0; gap: 20px; padding-block: 30px; }
+.site-footer { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; gap: 20px; padding-block: 30px; }
 .site-footer address { color: #abbfb5; font-size: .85rem; font-style: normal; margin-top: 4px; }
 .site-footer small { position: static; grid-column: 1 / -1; }
-.site-footer nav { flex-wrap: wrap; align-content: start; }
 
 @media (max-width: 880px) {
   .cooperation-partners { grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr); }
   .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   :root { --nav-height: 74px; --section-padding: 22px; }
   .nav { padding-block: 0; }
   .nav button { display: block; padding: 8px 14px; border: 1px solid #52665e; border-radius: 20px; background: transparent; color: white; }
