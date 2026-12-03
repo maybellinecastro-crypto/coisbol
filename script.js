@@ -54,20 +54,21 @@ function renderMonitoring() {
 }
 
 phenomenonSelect.addEventListener('change', renderMonitoring);
+document.querySelector('#published-phenomena').textContent = `${Object.keys(monitoringData).length} con datos disponibles`;
 renderMonitoring();
 const toggle=document.querySelector('.nav button'),menu=document.querySelector('#menu');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));menu.classList.toggle('open',!open)});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 
 const projects=[
-{chartKey:'confinamiento',category:'proteccion',tag:'Protección territorial',period:'2022–2025',title:'Confinamiento en el sur de Bolívar',description:'Analiza cómo la presencia de actores armados, las amenazas y los bloqueos afectan la movilidad, la economía y el acceso a derechos.',stat:'23.513',statLabel:'personas confinadas en 2025',finding:'El estudio reporta un crecimiento de 1.713 personas en 2023 a 23.513 en 2025, con afectación concentrada en municipios del sur.',bars:[['2023',7,'1.713'],['2024',18,'4.305'],['2025',100,'23.513']]},
-{chartKey:'reclutamiento',category:'proteccion',tag:'Protección territorial',period:'2022–2025',title:'Riesgo de reclutamiento forzado',description:'Caracteriza la vulnerabilidad de niños, niñas y adolescentes frente al reclutamiento en comunidades rurales del sur de Bolívar.',stat:'39',statLabel:'casos acumulados en cuatro municipios',finding:'Santa Rosa del Sur concentró 18 casos; San Pablo 10, Morales 9 y Cantagallo 2 durante el periodo analizado.',bars:[['2022',77,'10'],['2023',23,'3'],['2024',100,'13'],['2025',100,'13']]},
+{chartKey:'confinamiento',category:'derechos',tag:'Protección territorial',period:'2022–2025',title:'Confinamiento en el sur de Bolívar',description:'Analiza cómo la presencia de actores armados, las amenazas y los bloqueos afectan la movilidad, la economía y el acceso a derechos.',stat:'23.513',statLabel:'personas confinadas en 2025',finding:'El estudio reporta un crecimiento de 1.713 personas en 2023 a 23.513 en 2025, con afectación concentrada en municipios del sur.',bars:[['2023',7,'1.713'],['2024',18,'4.305'],['2025',100,'23.513']]},
+{chartKey:'reclutamiento',category:'derechos',tag:'Protección territorial',period:'2022–2025',title:'Riesgo de reclutamiento forzado',description:'Caracteriza la vulnerabilidad de niños, niñas y adolescentes frente al reclutamiento en comunidades rurales del sur de Bolívar.',stat:'39',statLabel:'casos acumulados en cuatro municipios',finding:'Santa Rosa del Sur concentró 18 casos; San Pablo 10, Morales 9 y Cantagallo 2 durante el periodo analizado.',bars:[['2022',77,'10'],['2023',23,'3'],['2024',100,'13'],['2025',100,'13']]},
 {chartKey:'violencia',category:'violencias',tag:'Violencias',period:'2024–2025',title:'Violencia intrafamiliar en Bolívar',description:'Consulta el detalle municipal de los registros médico-legales de 2025.',stat:formatCount(sumCases(territorial.violence.municipalities,2)),statLabel:'registros médico-legales en 2025',finding:'Fuente: Instituto Nacional de Medicina Legal y Ciencias Forenses.',bars:[]},
-{chartKey:'suicidio',category:'violencias',tag:'Salud pública',period:'2024–2025',title:territorial.mortality.suicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.suicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.suicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
-{chartKey:'homicidio',category:'violencias',tag:'Seguridad ciudadana',period:'2024–2025',title:territorial.mortality.homicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.homicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.homicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
-{chartKey:'transito',category:'violencias',tag:'Seguridad vial',period:'2024–2025',title:territorial.mortality.transito.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.transito.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.transito.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
+{chartKey:'suicidio',category:'mortalidad',tag:'Salud pública',period:'2024–2025',title:territorial.mortality.suicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.suicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.suicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
+{chartKey:'homicidio',category:'mortalidad',tag:'Seguridad ciudadana',period:'2024–2025',title:territorial.mortality.homicidio.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.homicidio.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.homicidio.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
+{chartKey:'transito',category:'mortalidad',tag:'Seguridad vial',period:'2024–2025',title:territorial.mortality.transito.label,description:'Consulta la distribución por municipio y año.',stat:formatCount(territorial.mortality.transito.totals[1]),statLabel:'fallecimientos en el total departamental de 2025',finding:'El explorador identifica el total departamental y el alcance del detalle municipal.',bars:territorial.mortality.transito.totals.map((count,index,totals)=>[String(2024+index),count/Math.max(...totals)*100,formatCount(count)])},
 {category:'justicia',tag:'Justicia propia',period:'Análisis cualitativo',title:'Justicia propia étnica en San Basilio de Palenque',description:'Estudia el pluralismo jurídico y la relación entre prácticas comunitarias, identidad territorial y justicia ordinaria.',stat:'7',statLabel:'categorías de análisis',finding:'La justicia propia se sostiene en territorio, autonomía, memoria, oralidad y reparación, y requiere articulación institucional sin subordinación.',bars:[['Pluralismo',100,'Clave'],['Territorio',92,'Clave'],['Autonomía',88,'Clave']]},
 {chartKey:'slj',category:'justicia',tag:'Acceso a justicia',period:'2026',title:'Sistemas Locales de Justicia en Bolívar',description:'Evalúa cobertura, funcionamiento, barreras y conflictos que limitan el acceso territorial a la justicia.',stat:'7 de 46',statLabel:'municipios con SLJ formalizado',finding:'La cobertura formal alcanza aproximadamente 15% de los municipios y persisten brechas de operatividad, articulación y sostenibilidad.',bars:[['Formalizados',15.2,'7'],['Sin formalizar',84.8,'39'],['Meta proyectada',80.4,'80,4%']]},
 {chartKey:'libertad',category:'derechos',tag:'Derechos humanos',period:'2024–2025',title:'Libertad religiosa en el sur de Bolívar',description:'Documenta riesgos, amenazas y barreras para el ejercicio de la libertad religiosa en zonas priorizadas.',stat:'8 de 12',statLabel:'identificaron a los GAO como amenaza',finding:'La muestra focalizada evidencia extorsión, restricciones a la movilidad y desconfianza institucional que favorece el subregistro.',bars:[['Muestra',100,'12'],['Señalan GAO',66.7,'8'],['Municipios',41.7,'5']]},
-{chartKey:'desplazamiento',category:'proteccion',tag:'Desplazamiento',period:'2022–2025',title:'Dinámicas territoriales del desplazamiento forzado',description:'Compara tendencias, causas y respuestas institucionales en las ZODES Magdalena Medio y Loba.',stat:'215',statLabel:'eventos nacionales de confinamiento en 2023',finding:'En 2023 aumentaron tanto los eventos de desplazamiento masivo como los confinamientos frente a 2022.',bars:[['Desp. 2022',67,'144'],['Conf. 2022',61,'132'],['Desp. 2023',72,'154'],['Conf. 2023',100,'215']]}
+{chartKey:'desplazamiento',category:'derechos',tag:'Desplazamiento',period:'2022–2025',title:'Dinámicas territoriales del desplazamiento forzado',description:'Compara tendencias, causas y respuestas institucionales en las ZODES Magdalena Medio y Loba.',stat:'215',statLabel:'eventos nacionales de confinamiento en 2023',finding:'En 2023 aumentaron tanto los eventos de desplazamiento masivo como los confinamientos frente a 2022.',bars:[['Desp. 2022',67,'144'],['Conf. 2022',61,'132'],['Desp. 2023',72,'154'],['Conf. 2023',100,'215']]}
 ];
 
 const researchData={
@@ -131,14 +132,23 @@ function renderDataset(key){
   interactiveBars.querySelectorAll('.data-bar').forEach(bar=>{bar.addEventListener('pointerenter',()=>focusBar(bar));bar.addEventListener('focus',()=>focusBar(bar));bar.addEventListener('click',()=>focusBar(bar))});
   focusBar(interactiveBars.querySelector('.data-bar'));
 }
-function renderProjects(filter='all'){
-  const visible=filter==='all'?projects:projects.filter(project=>project.category===filter);
+function renderProjects(filter){
+  const visible = projects.filter(project => project.category === filter);
   projectGrid.innerHTML=visible.map(project=>`<article class="project-card" data-category="${project.category}"><div class="project-meta"><span>${project.tag}</span><time>${project.period}</time></div><h3>${project.title}</h3><p>${project.description}</p><div><div class="project-insight"><div class="project-number"><strong>${project.stat}</strong><span>${project.statLabel}</span></div><div class="mini-bars">${project.bars.map(bar=>`<div><span>${bar[0]}</span><i style="--value:${bar[1]}%"></i><b>${bar[2]}</b></div>`).join('')}</div></div><div class="project-finding">${project.finding}</div>${project.chartKey?`<button class="project-chart-button" type="button" data-chart="${project.chartKey}">Explorar datos</button>`:''}</div></article>`).join('')||'<p class="research-empty">No hay investigaciones en esta categoría.</p>';
   projectGrid.querySelectorAll('.project-chart-button').forEach(button=>button.addEventListener('click',()=>{dataSelect.value=button.dataset.chart;renderDataset(button.dataset.chart);document.querySelector('#data-lab').scrollIntoView({behavior:'smooth',block:'center'})}));
 }
 dataSelect.addEventListener('change',event=>renderDataset(event.target.value));
-renderDataset(dataSelect.value);renderProjects();
-document.querySelectorAll('.research-toolbar button').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.research-toolbar button').forEach(item=>item.classList.remove('active'));button.classList.add('active');renderProjects(button.dataset.filter)}));
+renderDataset(dataSelect.value);
+const researchFilters = [...document.querySelectorAll('.research-toolbar button')];
+renderProjects(researchFilters[0].dataset.filter);
+researchFilters.forEach(button => button.addEventListener('click', () => {
+  researchFilters.forEach(filter => {
+    const active = filter === button;
+    filter.classList.toggle('active', active);
+    filter.setAttribute('aria-pressed', String(active));
+  });
+  renderProjects(button.dataset.filter);
+}));
 
 const mapViews={
   zodes:{src:'/maps/zodes-bolivar.html',kicker:'Organización territorial',title:'Zonas de Desarrollo Económico y Social',description:'Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.',frameTitle:'Mapa interactivo de las ZODES de Bolívar'},
@@ -148,12 +158,33 @@ const mapViews={
 const mapFrame=document.querySelector('#interactive-map'),mapTitle=document.querySelector('#map-title'),mapDescription=document.querySelector('#map-description'),mapKicker=document.querySelector('#map-kicker');
 document.querySelectorAll('.map-tabs button').forEach(button=>button.addEventListener('click',()=>{const view=mapViews[button.dataset.map];document.querySelectorAll('.map-tabs button').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-selected','false')});button.classList.add('active');button.setAttribute('aria-selected','true');mapKicker.textContent=view.kicker;mapTitle.textContent=view.title;mapDescription.textContent=view.description;mapFrame.title=view.frameTitle;mapFrame.src=view.src}));
 
-const carousel=document.querySelector('.carousel-card');
-if(carousel){
-  const slides=[...carousel.querySelectorAll('.carousel-slide')],dots=[...carousel.querySelectorAll('.carousel-dots button')],previous=carousel.querySelector('.prev'),next=carousel.querySelector('.next');
+const header = document.querySelector('.nav');
+function updateHeader() {
+  header.classList.toggle('is-scrolled', window.scrollY > 12);
+}
+window.addEventListener('scroll', updateHeader, { passive: true });
+window.addEventListener('pageshow', updateHeader);
+updateHeader();
+
+const carousel = document.querySelector('.carousel-card');
+const slides = [...carousel.querySelectorAll('.carousel-slide')];
+if (slides.length > 1) {
+  const previous = carousel.querySelector('.prev');
+  const next = carousel.querySelector('.next');
+  const dotsList = carousel.querySelector('.carousel-dots');
+  previous.hidden = false;
+  next.hidden = false;
+  dotsList.hidden = false;
+  const dots = slides.map((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Ver imagen ${index + 1}`);
+    dotsList.append(button);
+    return button;
+  });
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current=0,timer;
-  const showSlide=index=>{current=(index+slides.length)%slides.length;slides.forEach((slide,i)=>{const active=i===current;slide.classList.toggle('active',active);slide.setAttribute('aria-hidden',String(!active));dots[i].classList.toggle('active',active);dots[i].setAttribute('aria-selected',String(active))})};
+  const showSlide=index=>{current=(index+slides.length)%slides.length;slides.forEach((slide,i)=>{const active=i===current;slide.classList.toggle('active',active);slide.setAttribute('aria-hidden',String(!active));dots[i].classList.toggle('active',active);dots[i].setAttribute('aria-pressed',String(active))})};
   const stop=()=>clearInterval(timer);
   const start=()=>{stop();if(!reduceMotion)timer=setInterval(()=>showSlide(current+1),5500)};
   previous.addEventListener('click',()=>{showSlide(current-1);start()});
@@ -163,5 +194,6 @@ if(carousel){
   carousel.addEventListener('pointerleave',start);
   carousel.addEventListener('focusin',stop);
   carousel.addEventListener('focusout',start);
+  showSlide(0);
   start();
 }
