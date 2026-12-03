@@ -47,7 +47,26 @@ body { background: var(--forest); }
 
 .hero-copy > p { width: auto; max-width: 60ch; }
 .hero .btn { margin-top: 24px; }
-.hero .carousel-card { height: auto; aspect-ratio: 16 / 9; }
+.hero .carousel-card {
+  height: auto;
+  container-type: inline-size;
+  background: var(--forest2);
+}
+.hero .carousel-card > .carousel-track {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero .carousel-slide { position: relative; grid-area: 1 / 1; }
+.hero .carousel-slide img { height: auto; aspect-ratio: 16 / 9; }
+.hero .carousel-slide figcaption {
+  position: static;
+  padding: 12px clamp(14px, 2vw, 24px) 54px;
+  background: none;
+  font-size: clamp(.875rem, 1.25vw, 1rem);
+  line-height: 1.5;
+}
+.hero .carousel-card > .carousel-control { top: 28.125cqw; }
 .map-card.carousel-card > [hidden] { display: none; }
 .hero .carousel-card > .carousel-dots {
   right: 50%;
