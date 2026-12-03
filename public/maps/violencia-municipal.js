@@ -1,4 +1,4 @@
-const { observatory, violence, mortality } = window.coisbolData;
+const { observatory, violence, mortality, mortalityByZodes } = window.coisbolData;
 const views = {
   zodes: { label: 'Mapa de ZODES' },
   intrafamiliar: { ...violence, label: 'violencia intrafamiliar', column: 2 },
@@ -12,6 +12,11 @@ const views = {
     label: 'suicidios',
     column: 2,
     distinguishMissing: true
+  },
+  'causas-externas': {
+    label: 'Muertes por causas externas',
+    period: 'Fallecimientos por ZODES · 2024–2025',
+    source: 'Tablas de muertes por causas externas en Bolívar 2024–2025, entregadas por COISBOL'
   }
 };
 const requestedView = new URLSearchParams(location.search).get('fenomeno');
@@ -19,6 +24,8 @@ const view = Object.hasOwn(views, requestedView) ? views[requestedView] : views.
 const { municipalities, year, period, cutoff, source, label: phenomenon, column,
   departmentTotal, distinguishMissing } = view;
 const isZodes = view === views.zodes;
+const isZodesMortality = view === views['causas-externas'];
+const usesZodesColors = isZodes || isZodesMortality;
 const zodesColors = {
   Dique: '#c2e80f',
   'Isla de Mompox': '#295c4a',
@@ -86,6 +93,27 @@ function normalize(name) {
   const key = name.normalize('NFD').replace(/[\u0300-\u036f]|\s/g, '').toLowerCase();
   return municipalityAliases.get(key) ?? key;
 }
+const zodesAliases = { Mompox: 'Isla de Mompox', Mojana: 'La Mojana' };
+const mortalityRecords = new Map(mortalityByZodes.map(([name, previous, current]) => [
+  zodesAliases[name] ?? name, [previous, current]
+]));
+
+function groupByZodes(features) {
+  const regions = new Map();
+  for (const { properties: { zodes }, geometry } of features) {
+    if (!regions.has(zodes)) {
+      regions.set(zodes, {
+        type: 'Feature',
+        properties: { name: zodes, zodes },
+        geometry: { type: 'MultiPolygon', coordinates: [] }
+      });
+    }
+    const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+    regions.get(zodes).geometry.coordinates.push(...polygons);
+  }
+  return { type: 'FeatureCollection', features: [...regions.values()] };
+}
+
 const records = new Map((municipalities ?? []).map(row => [normalize(row[0]), row[column]]));
 const number = new Intl.NumberFormat('es-CO');
 const missingColor = '#c6cdc9';
@@ -110,8 +138,9 @@ if (source) {
 const legend = document.querySelector('#legend');
 const countLegend = ranges.map(([, color, label]) => [label, color]);
 if (distinguishMissing) countLegend.unshift(['Sin dato en la tabla', missingColor]);
-const legendEntries = isZodes ? Object.entries(zodesColors) : countLegend;
-document.querySelector('#legend-title').textContent = isZodes ? 'Subregiones ZODES' : 'Registros por municipio';
+const legendEntries = usesZodesColors ? Object.entries(zodesColors) : countLegend;
+document.querySelector('#legend-title').textContent = usesZodesColors ? 'Subregiones ZODES' : 'Registros por municipio';
+legend.setAttribute('aria-label', usesZodesColors ? 'Colores de las subregiones' : 'Rangos de registros');
 for (const [label, color] of legendEntries) {
   const item = document.createElement('span');
   const swatch = document.createElement('i');
@@ -141,13 +170,14 @@ if (!window.L) {
   }).addTo(map);
   window.L.control.scale({ imperial: false }).addTo(map);
   let mappedTotal = 0;
-  const boundaries = window.L.geoJSON(window.municipalGeometry, {
+  const geometry = isZodesMortality ? groupByZodes(window.municipalGeometry.features) : window.municipalGeometry;
+  const boundaries = window.L.geoJSON(geometry, {
     style(feature) {
       const count = records.get(normalize(feature.properties.name));
       const countColor = distinguishMissing && count === undefined
         ? missingColor
         : ranges.find(([limit]) => (count ?? 0) <= limit)[1];
-      const fillColor = isZodes ? zodesColors[feature.properties.zodes] : countColor;
+      const fillColor = usesZodesColors ? zodesColors[feature.properties.zodes] : countColor;
       return { color: '#0e1815', weight: 1, fillColor, fillOpacity: .78 };
     },
     onEachFeature(feature, layer) {
@@ -157,8 +187,12 @@ if (!window.L) {
       mappedTotal += count ?? 0;
       const detail = document.createElement('dl');
       const time = period ? ['Periodo', period] : ['Año', year];
-      const fields = [['Municipio', name], ['Subregión ZODES', zodes]];
-      if (isZodes) {
+      const fields = [['Subregión ZODES', zodes]];
+      if (!isZodesMortality) fields.unshift(['Municipio', name]);
+      if (isZodesMortality) {
+        const [previous, current] = mortalityRecords.get(zodes);
+        fields.push(['Fallecimientos en 2024', number.format(previous)], ['Fallecimientos en 2025', number.format(current)]);
+      } else if (isZodes) {
         const area = municipalityAreas[key];
         if (area !== undefined) fields.push(['Área (km²)', number.format(area)]);
       } else {

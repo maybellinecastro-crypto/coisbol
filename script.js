@@ -218,6 +218,13 @@ const mapViews={
     title: 'Suicidios',
     description: 'Consulta los registros de suicidio por municipio durante 2025.',
     frameTitle: 'Mapa municipal de suicidios en Bolívar durante 2025'
+  },
+  'causas-externas': {
+    src: '/maps/violencia-municipal.html?fenomeno=causas-externas',
+    kicker: 'Bolívar · 2024–2025',
+    title: 'Muertes por causas externas',
+    description: 'Compara los fallecimientos de 2024 y 2025 en cada una de las siete ZODES.',
+    frameTitle: 'Mapa de muertes por causas externas por ZODES, 2024 y 2025'
   }
 };
 const mapFrame=document.querySelector('#interactive-map'),mapTitle=document.querySelector('#map-title'),mapDescription=document.querySelector('#map-description'),mapKicker=document.querySelector('#map-kicker');
