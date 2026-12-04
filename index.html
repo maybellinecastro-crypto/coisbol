@@ -275,7 +275,7 @@
 <div class="project-grid" id="project-grid" aria-live="polite"></div>
 <p class="research-note">Cada visualización indica la fuente, el periodo y el alcance de sus datos.</p>
 </section>
-<section class="map-explorer" id="mapas"><header class="map-head"><div><span class="label">Cartografía interactiva</span><h2>Bolívar, leído desde<br>sus territorios.</h2></div><p>Explora la distribución territorial de los fenómenos estudiados por COISBOL. Consulta su comportamiento por municipio y ZODES.</p></header><div class="map-tabs" role="tablist" aria-label="Seleccionar visualización cartográfica"><button class="active" role="tab" aria-selected="true" data-map="zodes">ZODES de Bolívar</button><button role="tab" aria-selected="false" data-map="intrafamiliar">Violencia intrafamiliar</button><button role="tab" aria-selected="false" data-map="pareja">Violencia de pareja</button><button role="tab" aria-selected="false" data-map="homicidios">Homicidios</button><button role="tab" aria-selected="false" data-map="suicidios">Suicidios</button><button type="button" role="tab" aria-selected="false" data-map="causas-externas">Muertes por causas externas</button></div><div class="map-shell"><div class="map-copy"><span id="map-kicker">Organización territorial</span><h3 id="map-title">Zonas de Desarrollo Económico y Social</h3><p id="map-description">Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.</p><ul><li><i></i>Geometrías y datos interactivos</li><li><i></i>Paleta institucional COISBOL</li><li><i></i>Pasa el cursor o toca un territorio para consultar sus datos</li></ul></div><div class="map-frame"><div class="map-loading" id="map-loading">Cargando visualización…</div><iframe id="interactive-map" src="/maps/violencia-municipal.html?fenomeno=zodes" title="Mapa interactivo de las ZODES de Bolívar" loading="lazy" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer"></iframe></div></div><p class="map-note">Consulta la leyenda y la fuente en cada mapa de registros.</p></section>
+<section class="map-explorer" id="mapas"><header class="map-head"><div><span class="label">Cartografía interactiva</span><h2>Bolívar, leído desde<br>sus territorios.</h2></div><p>Explora la distribución territorial de los fenómenos estudiados por COISBOL. Consulta su comportamiento por municipio y ZODES.</p></header><div class="map-tabs" role="tablist" aria-label="Seleccionar visualización cartográfica"><button class="active" role="tab" aria-selected="true" data-map="zodes">ZODES de Bolívar</button><button role="tab" aria-selected="false" data-map="intrafamiliar">Violencia intrafamiliar</button><button role="tab" aria-selected="false" data-map="pareja">Violencia de pareja</button><button role="tab" aria-selected="false" data-map="homicidios">Homicidios</button></div><div class="map-shell"><div class="map-copy"><span id="map-kicker">Organización territorial</span><h3 id="map-title">Zonas de Desarrollo Económico y Social</h3><p id="map-description">Consulta la composición territorial del departamento y reconoce los municipios que integran cada ZODES.</p><ul><li><i></i>Geometrías y datos interactivos</li><li><i></i>Paleta institucional COISBOL</li><li><i></i>Pasa el cursor o toca un territorio para consultar sus datos</li></ul></div><div class="map-frame"><div class="map-loading" id="map-loading">Cargando visualización…</div><iframe id="interactive-map" src="/maps/violencia-municipal.html?fenomeno=zodes" title="Mapa interactivo de las ZODES de Bolívar" loading="lazy" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer"></iframe></div></div><p class="map-note">Consulta la leyenda y la fuente en cada mapa de registros.</p></section>
 <section class="cooperation" id="contacto" aria-labelledby="cooperation-title">
   <header class="cooperation-heading">
     <span class="label">Articulación y cooperación</span>
@@ -283,26 +283,21 @@
     <p>COISBOL promueve el trabajo conjunto con instituciones académicas y entidades públicas para fortalecer la investigación social, el intercambio de información y la comprensión de las dinámicas territoriales de Bolívar.</p>
   </header>
   <div class="cooperation-partners">
-    <div>
-      <h3>Aliado académico y metodológico</h3>
-      <div class="partner-card partner-academic">
-        <img src="assets/aliados/uninunez.svg" alt="" loading="lazy">
-        <span>Corporación Universitaria Rafael Núñez</span>
-      </div>
+    <div class="partner-card partner-academic">
+      <img src="assets/aliados/uninunez.svg" alt="" loading="lazy">
+      <h3 title="Corporación Universitaria Rafael Núñez">UNINÚÑEZ</h3>
+      <p>Aliado académico y metodológico</p>
     </div>
-    <div>
-      <h3>Entidades colaboradoras</h3>
-      <ul class="partner-grid">
-        <li class="partner-card"><img src="assets/aliados/policia.png" alt="" loading="lazy"><span>Policía Nacional</span></li>
-        <li class="partner-card"><img src="assets/aliados/medicina-legal.png" alt="" loading="lazy"><span>Instituto Nacional de Medicina Legal y Ciencias Forenses</span></li>
-        <li class="partner-card"><img src="assets/aliados/unidad-victimas.png" alt="" loading="lazy"><span>Unidad para las Víctimas</span></li>
-        <li class="partner-card"><img src="assets/aliados/fiscalia.svg" alt="" loading="lazy"><span>Fiscalía General de la Nación</span></li>
-        <li class="partner-card"><img src="assets/aliados/unp.svg" alt="" loading="lazy"><span>Unidad Nacional de Protección</span></li>
-        <li class="partner-card"><img src="assets/aliados/migracion-colombia.svg" alt="" loading="lazy"><span>Migración Colombia</span></li>
-        <li class="partner-card"><img src="assets/aliados/ejercito.png" alt="" loading="lazy"><span>Ejército Nacional de Colombia</span></li>
-        <li class="partner-card"><img src="assets/aliados/armada.png" alt="" loading="lazy"><span>Armada de Colombia</span></li>
-      </ul>
-    </div>
+    <ul class="partner-grid" aria-label="Entidades colaboradoras">
+      <li class="partner-card"><img src="assets/aliados/policia.png" alt="" loading="lazy"><span>Policía Nacional</span></li>
+      <li class="partner-card"><img src="assets/aliados/armada.png" alt="" loading="lazy"><span>Armada de Colombia</span></li>
+      <li class="partner-card"><img src="assets/aliados/ejercito.png" alt="" loading="lazy"><span>Ejército Nacional</span></li>
+      <li class="partner-card"><img src="assets/aliados/fiscalia.svg" alt="" loading="lazy"><span>Fiscalía General</span></li>
+      <li class="partner-card"><img src="assets/aliados/unp.svg" alt="" loading="lazy"><span title="Unidad Nacional de Protección">UNP</span></li>
+      <li class="partner-card"><img src="assets/aliados/migracion-colombia.svg" alt="" loading="lazy"><span>Migración Colombia</span></li>
+      <li class="partner-card"><img src="assets/aliados/medicina-legal.png" alt="" loading="lazy"><span title="Instituto Nacional de Medicina Legal y Ciencias Forenses">Medicina Legal</span></li>
+      <li class="partner-card"><img src="assets/aliados/unidad-victimas.png" alt="" loading="lazy"><span title="Unidad para la Atención y Reparación Integral a las Víctimas">UARIV</span></li>
+    </ul>
   </div>
   <div class="cooperation-contact">
     <div>
