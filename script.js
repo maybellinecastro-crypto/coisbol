@@ -1,3 +1,5 @@
+import { southBolivarVictimization, victimizationYears } from './src/south-bolivar-victimization.js';
+
 const territorial = window.coisbolData;
 const countFormat = new Intl.NumberFormat('es-CO');
 const formatCount = value => countFormat.format(value);
@@ -94,9 +96,29 @@ function mortalityCard(chartKey, tag) {
   };
 }
 
+function victimizationTotals(municipalities) {
+  return victimizationYears.map((_, index) => sumCases(municipalities, index + 1));
+}
+
+function victimizationCard([chartKey, { title, municipalities }]) {
+  const totals = victimizationTotals(municipalities);
+  const maximum = Math.max(1, ...totals);
+  return {
+    chartKey,
+    category: 'derechos',
+    tag: 'Sur de Bolívar',
+    period: `${victimizationYears[0]}–${victimizationYears.at(-1)}`,
+    title,
+    description: `Consulta la cantidad de personas reportada por año en ${municipalities.length} municipios.`,
+    stat: formatCount(totals.reduce((sum, count) => sum + count, 0)),
+    statLabel: 'suma de cantidades de personas reportadas',
+    finding: 'La suma del período puede incluir a una misma persona más de una vez.',
+    bars: totals.map((count, index) => [String(victimizationYears[index]), count / maximum * 100, formatCount(count)])
+  };
+}
+
 const projects=[
-{chartKey:'confinamiento',category:'derechos',tag:'Protección territorial',period:'2022–2025',title:'Confinamiento en el sur de Bolívar',description:'Analiza cómo la presencia de actores armados, las amenazas y los bloqueos afectan la movilidad, la economía y el acceso a derechos.',stat:'23.513',statLabel:'personas confinadas en 2025',finding:'El estudio reporta un crecimiento de 1.713 personas en 2023 a 23.513 en 2025, con afectación concentrada en municipios del sur.',bars:[['2023',7,'1.713'],['2024',18,'4.305'],['2025',100,'23.513']]},
-{chartKey:'reclutamiento',category:'derechos',tag:'Protección territorial',period:'2022–2025',title:'Riesgo de reclutamiento forzado',description:'Caracteriza la vulnerabilidad de niños, niñas y adolescentes frente al reclutamiento en comunidades rurales del sur de Bolívar.',stat:'39',statLabel:'casos acumulados en cuatro municipios',finding:'Santa Rosa del Sur concentró 18 casos; San Pablo 10, Morales 9 y Cantagallo 2 durante el periodo analizado.',bars:[['2022',77,'10'],['2023',23,'3'],['2024',100,'13'],['2025',100,'13']]},
+  ...Object.entries(southBolivarVictimization).map(victimizationCard),
 {chartKey:'violencia',category:'violencias',tag:'Violencias',period:'2024–2025',title:'Violencia intrafamiliar en Bolívar',description:'Consulta el detalle municipal de los registros médico-legales de 2025.',stat:formatCount(sumCases(territorial.violence.municipalities,2)),statLabel:'registros médico-legales en 2025',finding:'Fuente: Instituto Nacional de Medicina Legal y Ciencias Forenses.',bars:[]},
   mortalityCard('suicidio', 'Salud pública'),
   mortalityCard('homicidio', 'Seguridad ciudadana'),
@@ -104,20 +126,26 @@ const projects=[
   mortalityCard('accidental', 'Salud pública'),
 {category:'justicia',tag:'Justicia propia',period:'Análisis cualitativo',title:'Justicia propia étnica en San Basilio de Palenque',description:'Estudia el pluralismo jurídico y la relación entre prácticas comunitarias, identidad territorial y justicia ordinaria.',stat:'7',statLabel:'categorías de análisis',finding:'La justicia propia se sostiene en territorio, autonomía, memoria, oralidad y reparación, y requiere articulación institucional sin subordinación.',bars:[['Pluralismo',null,'Clave'],['Territorio',null,'Clave'],['Autonomía',null,'Clave']]},
 {chartKey:'slj',category:'justicia',tag:'Acceso a justicia',period:'2026',title:'Sistemas Locales de Justicia en Bolívar',description:'Evalúa cobertura, funcionamiento, barreras y conflictos que limitan el acceso territorial a la justicia.',stat:'7 de 46',statLabel:'municipios con SLJ formalizado',finding:'La cobertura formal alcanza aproximadamente 15% de los municipios y persisten brechas de operatividad, articulación y sostenibilidad.',bars:[['Formalizados',15.2,'7'],['Sin formalizar',84.8,'39'],['Meta proyectada',80.4,'80,4%']]},
-{chartKey:'libertad',category:'derechos',tag:'Derechos humanos',period:'2024–2025',title:'Libertad religiosa en el sur de Bolívar',description:'Documenta riesgos, amenazas y barreras para el ejercicio de la libertad religiosa en zonas priorizadas.',stat:'8 de 12',statLabel:'identificaron a los GAO como amenaza',finding:'La muestra focalizada evidencia extorsión, restricciones a la movilidad y desconfianza institucional que favorece el subregistro.',bars:[['Muestra',100,'12'],['Señalan GAO',66.7,'8'],['Municipios',41.7,'5']]},
-{chartKey:'desplazamiento',category:'derechos',tag:'Desplazamiento',period:'2022–2025',title:'Dinámicas territoriales del desplazamiento forzado',description:'Compara tendencias, causas y respuestas institucionales en las ZODES Magdalena Medio y Loba.',stat:'215',statLabel:'eventos nacionales de confinamiento en 2023',finding:'En 2023 aumentaron tanto los eventos de desplazamiento masivo como los confinamientos frente a 2022.',bars:[['Desp. 2022',67,'144'],['Conf. 2022',61,'132'],['Desp. 2023',72,'154'],['Conf. 2023',100,'215']]}
+{chartKey:'libertad',category:'derechos',tag:'Derechos humanos',period:'2024–2025',title:'Libertad religiosa en el sur de Bolívar',description:'Documenta riesgos, amenazas y barreras para el ejercicio de la libertad religiosa en zonas priorizadas.',stat:'8 de 12',statLabel:'identificaron a los GAO como amenaza',finding:'La muestra focalizada evidencia extorsión, restricciones a la movilidad y desconfianza institucional que favorece el subregistro.',bars:[['Muestra',100,'12'],['Señalan GAO',66.7,'8'],['Municipios',41.7,'5']]}
 ];
 
 const researchData={
-  confinamiento:{kicker:'Protección territorial',title:'Evolución del confinamiento',period:'Sur de Bolívar · 2023–2025',total:'23.513 personas en 2025',source:'OCHA, UARIV y registros territoriales',scope:'Municipios del sur de Bolívar en ZODES Magdalena Medio, Loba y Mojana.',insight:'La población confinada pasó de 1.713 personas en 2023 a 23.513 en 2025. La ausencia de reportes locales no equivale a ausencia del fenómeno.',items:[['2023',1713,'1.713 personas'],['2024',4305,'4.305 personas'],['2025',23513,'23.513 personas']]},
-  reclutamiento:{kicker:'Niñez y conflicto armado',title:'Casos anuales de reclutamiento forzado',period:'Sur de Bolívar · 2022–2025',total:'39 registros acumulados',source:'RUV, Defensoría del Pueblo, OCHA y alertas tempranas',scope:'Santa Rosa del Sur, San Pablo, Morales y Cantagallo.',insight:'Tras la reducción observada en 2023, los registros subieron a 13 casos anuales en 2024 y 2025. Santa Rosa del Sur acumuló 18 casos.',items:[['2022',10,'10 casos'],['2023',3,'3 casos'],['2024',13,'13 casos'],['2025',13,'13 casos']]},
-  desplazamiento:{kicker:'Crisis humanitaria',title:'Eventos de desplazamiento y confinamiento',period:'Colombia · comparación 2022–2023',total:'369 eventos en 2023',source:'Defensoría del Pueblo y fuentes compiladas por la investigación',scope:'Eventos nacionales usados como contexto para interpretar las dinámicas del sur de Bolívar.',insight:'En 2023 los eventos de desplazamiento masivo aumentaron 7% y los eventos de confinamiento 63% frente a 2022.',items:[['Desplazamiento 2022',144,'144 eventos'],['Confinamiento 2022',132,'132 eventos'],['Desplazamiento 2023',154,'154 eventos'],['Confinamiento 2023',215,'215 eventos']]},
   slj:{kicker:'Acceso a la justicia',title:'Formalización de Sistemas Locales de Justicia',period:'Departamento de Bolívar · corte 2026',total:'7 de 46 municipios',source:'Decretos municipales y Decreto Departamental 1153 de 2025',scope:'Formalización administrativa; no implica por sí sola funcionamiento efectivo.',insight:'Siete municipios han formalizado su SLJ. La investigación identifica una brecha entre la creación normativa y la operatividad territorial.',items:[['Formalizados',7,'7 municipios'],['Sin formalizar',39,'39 municipios']]},
   libertad:{kicker:'Derechos humanos',title:'Amenazas a liderazgos religiosos',period:'Sur de Bolívar · 2024–2025',total:'Muestra focalizada n=12',source:'Cuestionario estructurado a liderazgos eclesiales',scope:'Magangué, Montecristo, Tiquisio, Achí y San Jacinto del Cauca.',insight:'Ocho de doce participantes identificaron a Grupos Armados Organizados como principal fuente de amenaza. El estudio advierte subregistro por temor a represalias.',items:[['Participantes',12,'12 líderes'],['Señalan a GAO',8,'8 líderes'],['Municipios cubiertos',5,'5 municipios']]}
 };
 
 const researchYear = document.querySelector('#research-year');
 const researchYearField = document.querySelector('#research-year-field');
+const mortalityYears = [2024, 2025];
+
+function updateResearchYears(key) {
+  const years = southBolivarVictimization[key] ? victimizationYears : mortalityYears;
+  researchYearField.hidden = !southBolivarVictimization[key] && !territorial.mortality[key];
+  if (researchYearField.hidden || researchYear.options.length === years.length) return;
+  const selectedYear = Number(researchYear.value);
+  researchYear.replaceChildren(...[...years].reverse().map(year => new Option(year, year)));
+  researchYear.value = years.includes(selectedYear) ? selectedYear : years.at(-1);
+}
 
 const municipalShareFormat = new Intl.NumberFormat('es-CO', {
   style: 'percent',
@@ -181,6 +209,26 @@ function getMortalityDemographics(mortality, column, year) {
 }
 
 function getTerritorialResearch(key) {
+  const victimization = southBolivarVictimization[key];
+  if (victimization) {
+    const { title, municipalities } = victimization;
+    const year = Number(researchYear.value);
+    const column = victimizationYears.indexOf(year) + 1;
+    return {
+      kicker: 'Hechos victimizantes',
+      title,
+      subtitle: `Sur de Bolívar · ${year}`,
+      period: 'Cantidad de personas',
+      total: formatCount(sumCases(municipalities, column)),
+      source: 'UARIV · Archivo RTA_BOLIVAR_199208(2).xlsx, hoja UNO A UNO.',
+      scope: `${municipalities.length} municipios del Sur de Bolívar. La suma de las cantidades reportadas puede incluir a una misma persona más de una vez.`,
+      insight: 'El guion indica que la fuente no identificó registros para ese municipio y año.',
+      items: rankCases(municipalities, column).map(row => {
+        const count = row[column];
+        return [row[0], count ?? 0, count === null ? '—' : formatCount(count)];
+      })
+    };
+  }
   const mortality = territorial.mortality[key];
   if (mortality) {
     const year = Number(researchYear.value);
@@ -217,11 +265,67 @@ researchYear.addEventListener('change', () => renderDataset(dataSelect.value));
 const projectGrid=document.querySelector('#project-grid'),dataSelect=document.querySelector('#dataset-select'),interactiveBars=document.querySelector('#interactive-bars'),dataPeriod=document.querySelector('#data-period'),dataTotal=document.querySelector('#data-total'),dataKicker=document.querySelector('#data-kicker'),dataTitle=document.querySelector('#data-title'),dataInsight=document.querySelector('#data-insight'),dataFocus=document.querySelector('#data-focus'),dataSource=document.querySelector('#data-source'),dataScope=document.querySelector('#data-scope');
 const dataDemographics = document.querySelector('#data-demographics');
 const dataChartMeta = document.querySelector('.data-chart-meta');
+const dataSubtitle = document.querySelector('#data-subtitle');
+const victimizationHistory = document.querySelector('#victimization-history');
+const historyContent = document.querySelector('#victimization-history-content');
+const yearList = new Intl.ListFormat('es-CO');
+const historySelection = { axis: null, municipality: null };
+
+function summarizeVictimizationHistory(counts) {
+  const reported = counts.filter(count => count !== null);
+  if (!reported.length) return 'La fuente no identificó registros para este municipio entre 2022 y 2025.';
+
+  const peak = Math.max(...reported);
+  const peakYears = victimizationYears.filter((_, index) => counts[index] === peak).map(String);
+  const peakSummary = `La cifra más alta fue de ${formatCount(peak)} en ${yearList.format(peakYears)}.`;
+  const first = counts[0];
+  const last = counts.at(-1);
+  if (first === null || last === null) return peakSummary;
+  if (first === last) return `En 2022 y en 2025 se reportó la misma cantidad (${formatCount(first)}). ${peakSummary}`;
+
+  const change = first > 0
+    ? ` (${last > first ? '+' : '−'}${municipalShareFormat.format(Math.abs(last - first) / first)})`
+    : '';
+  return `De 2022 a 2025, la cantidad reportada pasó de ${formatCount(first)} a ${formatCount(last)}${change}. ${peakSummary}`;
+}
+
+function renderVictimizationHistory(municipalities, municipality) {
+  const [, ...counts] = municipalities.find(([name]) => name === municipality);
+  const maximum = Math.max(1, ...counts);
+  const selectedYear = Number(researchYear.value);
+
+  historyContent.innerHTML = `
+    <p class="victimization-history-label">${municipality}</p>
+    <ol class="victimization-history-bars" aria-label="Cantidad anual de personas reportada en ${municipality}">
+      ${counts.map((count, index) => {
+        const year = victimizationYears[index];
+        return `<li${year === selectedYear ? ' aria-current="true"' : ''}>
+          <span>${year}</span>
+          ${count === null ? '<span aria-hidden="true"></span>' : chartBar(count / maximum * 100)}
+          <b${count === null ? ' aria-label="Sin registros identificados"' : ''}>${count === null ? '—' : formatCount(count)}</b>
+        </li>`;
+      }).join('')}
+    </ol>
+    <p class="victimization-history-summary">${summarizeVictimizationHistory(counts)}</p>`;
+}
+
+const southBolivarOptions = document.querySelector('#south-bolivar-options');
+for (const [key, { title }] of Object.entries(southBolivarVictimization)) {
+  southBolivarOptions.append(new Option(title, key));
+}
+document.querySelector('#research-axis-count').textContent = formatCount(dataSelect.options.length);
 
 function renderDataset(key){
+  updateResearchYears(key);
   const dataset = getTerritorialResearch(key);
+  const victimization = southBolivarVictimization[key];
+  if (historySelection.axis !== key) {
+    historySelection.axis = key;
+    historySelection.municipality = null;
+  }
+  victimizationHistory.hidden = !victimization;
+  dataFocus.hidden = Boolean(victimization);
   const maximum = Math.max(1, ...dataset.items.map(item => item[1]));
-  researchYearField.hidden = !territorial.mortality[key];
   interactiveBars.classList.toggle('territorial-bars', dataset.items.length > 10);
   interactiveBars.scrollTop = 0;
   dataTotal.hidden = !dataset.total;
@@ -229,7 +333,9 @@ function renderDataset(key){
   dataPeriod.textContent = dataset.period ?? '';
   dataChartMeta.hidden = !dataset.period && !dataset.total;
   dataKicker.textContent=dataset.kicker;dataTitle.textContent=dataset.title;dataInsight.textContent=dataset.insight;dataSource.textContent=dataset.source;dataScope.textContent=dataset.scope;
-  interactiveBars.setAttribute('aria-label', dataset.total ? `${dataset.title}. ${dataset.total}` : dataset.title);
+  dataSubtitle.hidden = !dataset.subtitle;
+  dataSubtitle.textContent = dataset.subtitle ?? '';
+  interactiveBars.setAttribute('aria-label', [dataset.title, dataset.subtitle, dataset.total].filter(Boolean).join('. '));
   dataDemographics.hidden = !dataset.demographics;
   dataDemographics.innerHTML = (dataset.demographics ?? []).map(({title, groups, total, showPercentages, highlighted, summary, source}) => `
     <div>
@@ -247,15 +353,23 @@ function renderDataset(key){
       ${source ? `<details class="data-demographics-source"><summary>Fuente de edades</summary><p>${source}</p></details>` : ''}
     </div>
   `).join('');
-  interactiveBars.innerHTML = dataset.items.map(([label, count, value]) => `<button class="data-bar" type="button"><span>${label}</span>${chartBar(count / maximum * 100)}<b class="chart-value">${value}</b></button>`).join('');
+  interactiveBars.innerHTML = dataset.items.map(([label, count, value]) => `<button class="data-bar" type="button"${victimization ? ' aria-pressed="false"' : ''}><span>${label}</span>${chartBar(count / maximum * 100)}<b class="chart-value">${value}</b></button>`).join('');
   const bars = [...interactiveBars.querySelectorAll('.data-bar')];
   let activeIndex = -1;
   const focusBar = index => {
     if (activeIndex === index) return;
-    bars[activeIndex]?.classList.remove('active');
+    const previousBar = bars[activeIndex];
+    previousBar?.classList.remove('active');
     bars[index].classList.add('active');
     activeIndex = index;
     const [label, , value, analysis] = dataset.items[index];
+    if (victimization) {
+      previousBar?.setAttribute('aria-pressed', 'false');
+      bars[index].setAttribute('aria-pressed', 'true');
+      historySelection.municipality = label;
+      renderVictimizationHistory(victimization.municipalities, label);
+      return;
+    }
     const heading = document.createElement('strong');
     heading.textContent = analysis ? label : value;
     dataFocus.replaceChildren(heading, analysis ?? label);
@@ -267,11 +381,14 @@ function renderDataset(key){
     }
   };
   bars.forEach((bar, index) => {
-    bar.addEventListener('pointerenter', () => focusBar(index));
-    bar.addEventListener('focus', () => focusBar(index));
+    if (!victimization) {
+      bar.addEventListener('pointerenter', () => focusBar(index));
+      bar.addEventListener('focus', () => focusBar(index));
+    }
     bar.addEventListener('click', () => focusBar(index));
   });
-  focusBar(0);
+  const selectedMunicipality = dataset.items.findIndex(([label]) => label === historySelection.municipality);
+  focusBar(Math.max(0, selectedMunicipality));
 }
 function renderProjects(filter){
   const visible = projects.filter(project => project.category === filter);

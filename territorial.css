@@ -219,6 +219,28 @@
 .data-lab-filters #research-year-field { flex: 0 0 min(7rem, 37%); }
 
 .data-focus-coverage { margin: 4px 0 0; color: #c7d9cf; font-size: 12px; }
+
+.victimization-history h5 { margin: 0; color: #fff; font-size: 1rem; }
+.victimization-history-label { color: #fff; font-weight: 700; margin: 8px 0 4px; }
+.victimization-history-bars {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.victimization-history-bars li {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr) 7ch;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.victimization-history-bars b { text-align: right; }
+.victimization-history-bars .chart-track { height: 7px; background: #365448; --chart-fill: #a6c4b4; }
+.victimization-history-bars [aria-current] { color: var(--lime); font-weight: 700; }
+.victimization-history-bars [aria-current] .chart-track { --chart-fill: var(--lime); }
+.victimization-history-summary { margin: 10px 0 0; }
 .data-demographics {
   display: grid;
   gap: 12px;
